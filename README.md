@@ -82,8 +82,9 @@ asks whether to overwrite any files, answer **No**.
   collect them in one place, a backend is needed (for example Firebase
   Firestore). Until then, the "Send on WhatsApp" button lets guests send
   their RSVP straight to you.
-- The background music (`assets/audio/wedding_waltz.mp3`) is an original
-  music-box waltz generated for this site. To use a song of your own,
-  replace that file and keep the same name.
+- The background music is the Muzumathi instrumental
+  (`assets/audio/muzumathi_instrumental.mp3`, re-encoded at 128 kbps). It
+  fades in when the seal is tapped and loops. To change the song, replace the
+  file and keep the same name.
 - Fonts (Great Vibes, Cinzel, Cormorant Garamond) are bundled under the SIL
   Open Font License.
