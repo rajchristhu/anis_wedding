@@ -39,19 +39,42 @@ flutter pub get
 flutter run -d chrome
 ```
 
-## Build for hosting
+## Deploy to Firebase Hosting
+
+The project is set up for Firebase Hosting (`firebase.json`, `.firebaserc`).
+
+### One-time setup
+
+1. Create a project at https://console.firebase.google.com. Its ID should
+   be `anish-mejo-wedding`; if that ID is taken, put your project's ID in
+   `.firebaserc`.
+2. Install the CLI and sign in:
+
+   ```bash
+   npm install -g firebase-tools
+   firebase login
+   ```
+
+### Deploy from your computer
 
 ```bash
 flutter build web --release --no-web-resources-cdn
+firebase deploy --only hosting
 ```
 
-Upload `build/web/` to any static host (Firebase Hosting, Netlify, GitHub
-Pages, ...). For a sub-path such as `https://user.github.io/anis_wedding/`,
-add `--base-href /anis_wedding/`.
+The site goes live at `https://<project-id>.web.app`.
 
-`.github/workflows/deploy.yml` builds the site and publishes it to GitHub
-Pages on every push to `main`. To use it, set Settings → Pages → Source to
-"GitHub Actions".
+### Deploy automatically from GitHub (optional)
+
+`.github/workflows/firebase-hosting.yml` builds and deploys on every push to
+`main`. To set it up, run this once from your computer:
+
+```bash
+firebase init hosting:github
+```
+
+It creates the `FIREBASE_SERVICE_ACCOUNT` secret in this repository. When it
+asks whether to overwrite any files, answer **No**.
 
 ## Notes
 
