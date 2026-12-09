@@ -1,0 +1,45 @@
+name: anis_wedding
+description: "Anish & Mejo wedding invitation - Flutter web."
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.14.2
+
+dependencies:
+  audioplayers: ^6.8.1
+  flutter:
+    sdk: flutter
+  material_ui: ^1.1.0
+  shared_preferences: ^2.5.6
+  url_launcher: ^6.3.3
+  visibility_detector: ^0.4.0+2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/images/
+    - assets/audio/
+
+  fonts:
+    - family: GreatVibes
+      fonts:
+        - asset: assets/fonts/GreatVibes-Regular.ttf
+    - family: Cinzel
+      fonts:
+        - asset: assets/fonts/Cinzel-400.ttf
+        - asset: assets/fonts/Cinzel-700.ttf
+          weight: 700
+    - family: Cormorant
+      fonts:
+        - asset: assets/fonts/CormorantGaramond-400.ttf
+        - asset: assets/fonts/CormorantGaramond-600.ttf
+          weight: 600
+        - asset: assets/fonts/CormorantGaramond-Italic.ttf
+          style: italic

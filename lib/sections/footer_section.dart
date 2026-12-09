@@ -1,0 +1,77 @@
+import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
+
+import '../data/wedding_details.dart';
+import '../services/links.dart';
+import '../theme/palette.dart';
+import '../widgets/common.dart';
+import '../widgets/gold_text.dart';
+import '../widgets/ornaments.dart';
+import '../widgets/reveal.dart';
+
+/// Closing blessing, share button and signature.
+class FooterSection extends StatelessWidget {
+  /// Creates the footer.
+  const FooterSection({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 40, 20, 120),
+      child: Column(
+        children: [
+          const Reveal(child: GoldFlourish(width: 300)),
+          const SizedBox(height: 26),
+          Reveal(
+            child: Text(
+              Wedding.presenceLine,
+              textAlign: TextAlign.center,
+              style: TextStyles.body.copyWith(
+                fontSize: 24,
+                fontStyle: FontStyle.italic,
+              ),
+            ),
+          ),
+          const SizedBox(height: 26),
+          Reveal(
+            child: Text(
+              'WITH LOVE',
+              style: TextStyles.caps.copyWith(fontSize: 12),
+            ),
+          ),
+          const SizedBox(height: 6),
+          const Reveal(
+            style: RevealStyle.zoom,
+            child: GoldText(
+              '${Wedding.groomShort} & ${Wedding.brideShort}',
+              style: TextStyle(fontFamily: Fonts.script, fontSize: 64),
+            ),
+          ),
+          const SizedBox(height: 26),
+          Reveal(
+            child: GoldButton(
+              label: 'Share the invitation',
+              icon: Icons.share,
+              outlined: true,
+              onPressed: () => unawaited(
+                Links.open(
+                  Links.whatsApp(
+                    'You are invited to the wedding of ${Wedding.groomFull} & '
+                    '${Wedding.brideFull} on 24 December 2026 at '
+                    "St. Antony's Church, Chinnavilai. ${Uri.base.removeFragment()}",
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 40),
+          Text(
+            '#AnishWedsMejo',
+            style: TextStyles.caps.copyWith(color: Palette.gold, fontSize: 12),
+          ),
+        ],
+      ),
+    );
+  }
+}

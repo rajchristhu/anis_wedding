@@ -1,0 +1,35 @@
+{
+    "name": "Anish & Mejo \u00b7 Wedding Invitation",
+    "short_name": "Anish & Mejo",
+    "start_url": ".",
+    "display": "standalone",
+    "background_color": "#1C0306",
+    "theme_color": "#3A0810",
+    "description": "Wedding invitation of Anish & Mejo, 24 December 2026",
+    "orientation": "portrait-primary",
+    "prefer_related_applications": false,
+    "icons": [
+        {
+            "src": "icons/Icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png"
+        },
+        {
+            "src": "icons/Icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png"
+        },
+        {
+            "src": "icons/Icon-maskable-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "maskable"
+        },
+        {
+            "src": "icons/Icon-maskable-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "maskable"
+        }
+    ]
+}

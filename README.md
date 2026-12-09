@@ -1,0 +1,66 @@
+# Anish & Mejo · Wedding Invitation
+
+An animated wedding invitation website built with **Flutter Web**, in the
+maroon-and-gold theme of the original invitation.
+
+## The experience
+
+1. **Royal doors & wax seal**: guests tap the gold "A&M" seal. It breaks,
+   the doors swing open in 3D, and velvet curtains part. The background
+   music starts at the same moment.
+2. **Save the date**: the illustration in a glowing gold frame, with
+   rotating light rays, a shine that passes over it, and a 3D tilt that
+   follows the mouse.
+3. **Families & names**: both families' blessings; the couple's names
+   appear as if written by hand.
+4. **Scratch to reveal**: a gold foil heart. Scratching it reveals the date
+   with a confetti burst.
+5. **Countdown**: rolling digits counting to 24 Dec 2026, 10:00 AM IST.
+6. **Celebrations**: Groom's Reception (23 Dec, 7:00 PM, St. Peter's Hall,
+   Kadiapattanam) and Wedding (24 Dec, 10:00 AM, St. Antony's Church,
+   Chinnavilai). Each has **Get directions** and **Add to calendar** buttons.
+7. **Calendar**: December 2026, with a heart that beats on the wedding day.
+8. **RSVP & Guestbook**: accept or decline, guest count and wishes, plus
+   "Send on WhatsApp".
+9. **Footer**: closing blessing and "Share the invitation" on WhatsApp.
+
+Rose petals and gold sparkles drift across the whole page. A gold bar at the
+top shows how far the guest has scrolled.
+
+## Editing the details
+
+Names, parents, dates, times and venues all live in
+[`lib/data/wedding_details.dart`](lib/data/wedding_details.dart).
+
+## Run locally
+
+```bash
+flutter pub get
+flutter run -d chrome
+```
+
+## Build for hosting
+
+```bash
+flutter build web --release --no-web-resources-cdn
+```
+
+Upload `build/web/` to any static host (Firebase Hosting, Netlify, GitHub
+Pages, ...). For a sub-path such as `https://user.github.io/anis_wedding/`,
+add `--base-href /anis_wedding/`.
+
+`.github/workflows/deploy.yml` builds the site and publishes it to GitHub
+Pages on every push to `main`. To use it, set Settings → Pages → Source to
+"GitHub Actions".
+
+## Notes
+
+- **Wishes and RSVPs are stored only in each guest's own browser.** To
+  collect them in one place, a backend is needed (for example Firebase
+  Firestore). Until then, the "Send on WhatsApp" button lets guests send
+  their RSVP straight to you.
+- The background music (`assets/audio/wedding_waltz.mp3`) is an original
+  music-box waltz generated for this site. To use a song of your own,
+  replace that file and keep the same name.
+- Fonts (Great Vibes, Cinzel, Cormorant Garamond) are bundled under the SIL
+  Open Font License.

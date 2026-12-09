@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <base href="$FLUTTER_BASE_HREF">
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Anish &amp; Mejo · Wedding Invitation</title>
+  <meta name="description" content="Save the date! Anish Nishan Vins &amp; Pishalin Mejo are getting married on 24 December 2026 at St. Antony's Church, Chinnavilai, Kanyakumari.">
+  <meta name="theme-color" content="#3A0810">
+
+  <!-- Link previews (WhatsApp, Facebook, ...) -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Anish &amp; Mejo · Wedding Invitation">
+  <meta property="og:description" content="Together with our families, we invite you to celebrate our wedding on 24 December 2026.">
+  <meta property="og:image" content="og-image.jpg">
+
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Anish &amp; Mejo">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <link rel="icon" type="image/png" href="favicon.png"/>
+  <link rel="manifest" href="manifest.json">
+
+  <style>
+    html, body { margin: 0; height: 100%; background: #1C0306; }
+    #splash {
+      position: fixed; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 18px;
+      background: radial-gradient(circle at 50% 35%, #6B1222 0%, #3A0810 55%, #1C0306 100%);
+      color: #E8C77A; font-family: Georgia, 'Times New Roman', serif;
+      transition: opacity .6s ease;
+    }
+    #splash .names { font-size: 34px; font-style: italic; letter-spacing: 1px; }
+    #splash .date { font-size: 12px; letter-spacing: 6px; color: #F8E9C4; }
+    #splash .heart {
+      width: 26px; height: 26px; background: #C2364F; transform: rotate(45deg);
+      position: relative; animation: beat 1.1s infinite;
+    }
+    #splash .heart::before, #splash .heart::after {
+      content: ''; position: absolute; width: 26px; height: 26px;
+      border-radius: 50%; background: #C2364F;
+    }
+    #splash .heart::before { left: -13px; }
+    #splash .heart::after { top: -13px; }
+    @keyframes beat {
+      0%, 100% { transform: rotate(45deg) scale(1); }
+      15% { transform: rotate(45deg) scale(1.2); }
+      30% { transform: rotate(45deg) scale(1.05); }
+      45% { transform: rotate(45deg) scale(1.15); }
+    }
+  </style>
+</head>
+<body>
+  <div id="splash" aria-live="polite">
+    <div class="heart"></div>
+    <div class="names">Anish &amp; Mejo</div>
+    <div class="date">24 · 12 · 2026</div>
+  </div>
+  <script>
+    // Fade the HTML splash once Flutter has drawn its first frame.
+    window.addEventListener('flutter-first-frame', function () {
+      var s = document.getElementById('splash');
+      if (!s) return;
+      s.style.opacity = '0';
+      setTimeout(function () { s.remove(); }, 700);
+    });
+  </script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>

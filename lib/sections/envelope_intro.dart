@@ -1,0 +1,651 @@
+import 'dart:math' as math;
+import 'dart:ui' as ui;
+
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../data/wedding_details.dart';
+import '../theme/palette.dart';
+import '../widgets/gold_text.dart';
+import '../widgets/ornaments.dart';
+
+/// The opening experience: a sealed royal door. Tapping the gold wax seal
+/// breaks it, the doors swing open and velvet curtains part to reveal the
+/// invitation underneath.
+class EnvelopeIntro extends StatefulWidget {
+  /// Creates the intro overlay.
+  const EnvelopeIntro({
+    required this.onOpening,
+    required this.onRevealing,
+    required this.onOpened,
+    super.key,
+  });
+
+  /// Called the moment the guest taps the seal (start the music here).
+  final VoidCallback onOpening;
+
+  /// Called as the curtains start to part, so the page can begin its entrance.
+  final VoidCallback onRevealing;
+
+  /// Called once the curtains have fully parted.
+  final VoidCallback onOpened;
+
+  @override
+  State<EnvelopeIntro> createState() => _EnvelopeIntroState();
+}
+
+class _EnvelopeIntroState extends State<EnvelopeIntro>
+    with TickerProviderStateMixin {
+  late final AnimationController _open = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 4200),
+  );
+  late final AnimationController _idle = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 2200),
+  )..repeat(reverse: true);
+
+  late final Animation<double> _seal = CurvedAnimation(
+    parent: _open,
+    curve: const Interval(0, 0.16, curve: Curves.easeInBack),
+  );
+  late final Animation<double> _doors = CurvedAnimation(
+    parent: _open,
+    curve: const Interval(0.12, 0.5, curve: Curves.easeInOutCubic),
+  );
+  late final Animation<double> _glow = CurvedAnimation(
+    parent: _open,
+    curve: const Interval(0.1, 0.6, curve: Curves.easeOut),
+  );
+  late final Animation<double> _curtains = CurvedAnimation(
+    parent: _open,
+    curve: const Interval(0.48, 0.92, curve: Curves.easeInOutCubic),
+  );
+  late final Animation<double> _fade = CurvedAnimation(
+    parent: _open,
+    curve: const Interval(0.86, 1, curve: Curves.easeOut),
+  );
+
+  bool _revealSent = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _open.addListener(() {
+      if (!_revealSent && _open.value >= 0.5) {
+        _revealSent = true;
+        widget.onRevealing();
+      }
+    });
+    _open.addStatusListener((status) {
+      if (status == AnimationStatus.completed) {
+        widget.onOpened();
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _open.dispose();
+    _idle.dispose();
+    super.dispose();
+  }
+
+  void _onTapSeal() {
+    if (_open.isAnimating || _open.isCompleted) {
+      return;
+    }
+    HapticFeedback.mediumImpact();
+    widget.onOpening();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _open.value = 1;
+      return;
+    }
+    _idle.stop();
+    _open.forward();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _open,
+      builder: (context, _) {
+        return GestureDetector(
+          // Tapping anywhere opens the invitation and blocks the page below.
+          behavior: HitTestBehavior.opaque,
+          onTap: _onTapSeal,
+          child: Opacity(
+            opacity: 1 - _fade.value,
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final w = constraints.maxWidth;
+                return Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    _buildCurtains(w),
+                    _buildGlow(),
+                    _buildDoor(w, left: true),
+                    _buildDoor(w, left: false),
+                    _buildSealAndText(),
+                  ],
+                );
+              },
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildGlow() {
+    final t = _glow.value;
+    if (t == 0) {
+      return const SizedBox.shrink();
+    }
+    return IgnorePointer(
+      child: Opacity(
+        opacity: math.sin(t * math.pi).clamp(0, 1),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: RadialGradient(
+              radius: 0.2 + t * 1.2,
+              colors: const [
+                Color(0xFFFFF4D6),
+                Color(0x66E8C77A),
+                Color(0x00E8C77A),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCurtains(double width) {
+    final t = _curtains.value;
+    Widget curtain({required bool left}) {
+      return Align(
+        alignment: left ? Alignment.centerLeft : Alignment.centerRight,
+        child: Transform(
+          alignment: left ? Alignment.centerLeft : Alignment.centerRight,
+          transform: Matrix4.identity()
+            ..translateByDouble((left ? -1 : 1) * width * 0.12 * t, 0, 0, 1)
+            ..scaleByDouble(1 - 0.88 * t, 1, 1, 1),
+          child: SizedBox(
+            width: width / 2 + 2,
+            height: double.infinity,
+            child: CustomPaint(
+              painter: _CurtainPainter(left: left, pull: t),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        curtain(left: true),
+        curtain(left: false),
+        // Valance across the top.
+        Align(
+          alignment: Alignment.topCenter,
+          child: SizedBox(
+            height: 46,
+            width: double.infinity,
+            child: CustomPaint(painter: _ValancePainter()),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildDoor(double width, {required bool left}) {
+    final t = _doors.value;
+    if (t >= 1) {
+      return const SizedBox.shrink();
+    }
+    final angle = (left ? 1 : -1) * t * math.pi * 0.55;
+    return Align(
+      alignment: left ? Alignment.centerLeft : Alignment.centerRight,
+      child: Transform(
+        alignment: left ? Alignment.centerLeft : Alignment.centerRight,
+        transform: Matrix4.identity()
+          ..setEntry(3, 2, 0.0011)
+          ..rotateY(angle),
+        child: SizedBox(
+          width: width / 2 + 0.5,
+          height: double.infinity,
+          child: _DoorPanel(left: left, shade: t),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSealAndText() {
+    final s = _seal.value;
+    final textOpacity = (1 - s * 1.6).clamp(0.0, 1.0);
+    return Center(
+      child: SingleChildScrollView(
+        physics: const NeverScrollableScrollPhysics(),
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            Positioned.fill(
+              child: Opacity(
+                opacity: textOpacity,
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: const Color(0xF0250408),
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(
+                      color: Palette.gold.withValues(alpha: 0.75),
+                    ),
+                    boxShadow: const [
+                      BoxShadow(
+                        color: Color(0xAA000000),
+                        blurRadius: 40,
+                        offset: Offset(0, 16),
+                      ),
+                    ],
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(6),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color: Palette.gold.withValues(alpha: 0.3),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 36, vertical: 36),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Opacity(
+                    opacity: textOpacity,
+                    child: Column(
+                      children: [
+                        Text(
+                          'TOGETHER WITH THEIR FAMILIES',
+                          style: TextStyles.caps.copyWith(fontSize: 11),
+                        ),
+                        const SizedBox(height: 14),
+                        const GoldText(
+                          '${Wedding.groomShort}  &  ${Wedding.brideShort}',
+                          style: TextStyle(
+                            fontFamily: Fonts.script,
+                            fontSize: 52,
+                            height: 1.1,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          '24 · 12 · 2026',
+                          style: TextStyles.caps.copyWith(
+                            fontSize: 15,
+                            letterSpacing: 5,
+                          ),
+                        ),
+                        const SizedBox(height: 34),
+                      ],
+                    ),
+                  ),
+                  Semantics(
+                    button: true,
+                    label: 'Open the wedding invitation',
+                    excludeSemantics: true,
+                    child: MouseRegion(
+                      cursor: SystemMouseCursors.click,
+                      child: GestureDetector(
+                        onTap: _onTapSeal,
+                        child: AnimatedBuilder(
+                          animation: _idle,
+                          builder: (context, _) {
+                            final pulse = _idle.value;
+                            final scale = s < 0.3
+                                ? 1 + s * 0.8 + pulse * 0.04
+                                : (1.24 - (s - 0.3) * 1.8).clamp(0.0, 2.0);
+                            return Transform.rotate(
+                              angle: s * math.pi * 0.6,
+                              child: Transform.scale(
+                                scale: scale,
+                                child: Opacity(
+                                  opacity: (1 - s).clamp(0.0, 1.0),
+                                  child: _WaxSeal(glow: 0.35 + pulse * 0.4),
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 26),
+                  Opacity(
+                    opacity: textOpacity,
+                    child: AnimatedBuilder(
+                      animation: _idle,
+                      builder: (context, child) => Opacity(
+                        opacity: 0.55 + 0.45 * _idle.value,
+                        child: child,
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.touch_app_outlined,
+                            color: Palette.champagne,
+                            size: 18,
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            'TAP THE SEAL TO OPEN',
+                            style: TextStyles.caps.copyWith(fontSize: 11),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _DoorPanel extends StatelessWidget {
+  const _DoorPanel({required this.left, required this.shade});
+
+  final bool left;
+  final double shade;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        const DamaskBackground(),
+        // Inset gold border.
+        Padding(
+          padding: EdgeInsets.fromLTRB(left ? 18 : 10, 18, left ? 10 : 18, 18),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              border: Border.all(
+                color: Palette.gold.withValues(alpha: 0.7),
+                width: 1.4,
+              ),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(6),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  border: Border.all(
+                    color: Palette.gold.withValues(alpha: 0.35),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        Positioned(
+          top: 22,
+          left: left ? 22 : null,
+          right: left ? null : 22,
+          child: GoldCorner(size: 64, quarterTurns: left ? 0 : 1),
+        ),
+        Positioned(
+          bottom: 22,
+          left: left ? 22 : null,
+          right: left ? null : 22,
+          child: GoldCorner(size: 64, quarterTurns: left ? 3 : 2),
+        ),
+        // Gold seam where the doors meet.
+        Align(
+          alignment: left ? Alignment.centerRight : Alignment.centerLeft,
+          child: Container(
+            width: 3,
+            decoration: const BoxDecoration(gradient: Palette.goldFoil),
+          ),
+        ),
+        // Darken as the door turns away from the light.
+        IgnorePointer(
+          child: ColoredBox(
+            color: Colors.black.withValues(alpha: shade * 0.55),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _WaxSeal extends StatelessWidget {
+  const _WaxSeal({required this.glow});
+
+  final double glow;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 132,
+      height: 132,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        boxShadow: [
+          BoxShadow(
+            color: Palette.gold.withValues(alpha: glow),
+            blurRadius: 40,
+            spreadRadius: 4,
+          ),
+          const BoxShadow(
+            color: Color(0x99000000),
+            blurRadius: 18,
+            offset: Offset(0, 8),
+          ),
+        ],
+      ),
+      child: CustomPaint(
+        painter: const _SealPainter(),
+        child: Center(
+          child: Text(
+            'A&M',
+            style: TextStyle(
+              fontFamily: Fonts.script,
+              fontSize: 40,
+              color: Palette.wine,
+              shadows: [
+                Shadow(
+                  color: Colors.white.withValues(alpha: 0.5),
+                  offset: const Offset(0, 1),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SealPainter extends CustomPainter {
+  const _SealPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = size.center(Offset.zero);
+    final r = size.width / 2;
+    final blob = Path();
+    const lobes = 14;
+    for (var i = 0; i <= 120; i++) {
+      final a = i / 120 * math.pi * 2;
+      final rr =
+          r * (0.93 + 0.05 * math.sin(a * lobes) + 0.02 * math.sin(a * 5));
+      final p = c + Offset(math.cos(a) * rr, math.sin(a) * rr);
+      i == 0 ? blob.moveTo(p.dx, p.dy) : blob.lineTo(p.dx, p.dy);
+    }
+    blob.close();
+    final rect = Offset.zero & size;
+    canvas.drawPath(
+      blob,
+      Paint()
+        ..shader = ui.Gradient.radial(
+          c - Offset(r * 0.3, r * 0.3),
+          r * 1.4,
+          const [
+            Color(0xFFFFF3CF),
+            Palette.gold,
+            Palette.goldDeep,
+            Color(0xFF7A5216),
+          ],
+          const [0, 0.35, 0.75, 1],
+        ),
+    );
+    final ring = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2
+      ..shader = const LinearGradient(
+        begin: Alignment.bottomRight,
+        end: Alignment.topLeft,
+        colors: [Color(0xFFFFF3CF), Color(0xFF7A5216)],
+      ).createShader(rect);
+    canvas
+      ..drawCircle(c, r * 0.72, ring)
+      ..drawCircle(c, r * 0.66, ring..strokeWidth = 0.8);
+    // Tiny beads around the ring.
+    final bead = Paint()..color = const Color(0xFF8A5E1A);
+    for (var i = 0; i < 24; i++) {
+      final a = i / 24 * math.pi * 2;
+      canvas.drawCircle(
+        c + Offset(math.cos(a), math.sin(a)) * (r * 0.8),
+        1.6,
+        bead,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_SealPainter oldDelegate) => false;
+}
+
+class _CurtainPainter extends CustomPainter {
+  _CurtainPainter({required this.left, required this.pull});
+
+  final bool left;
+  final double pull;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    // Velvet folds: a mirrored gradient repeated across the width.
+    final foldWidth = size.width / 6;
+    canvas.drawRect(
+      rect,
+      Paint()
+        ..shader = ui.Gradient.linear(
+          Offset.zero,
+          Offset(foldWidth, 0),
+          const [
+            Color(0xFF2A0509),
+            Color(0xFF8E1A2C),
+            Color(0xFFB02A3E),
+            Color(0xFF5A0D18),
+          ],
+          const [0, 0.45, 0.6, 1],
+          TileMode.mirror,
+        ),
+    );
+    // Vertical shading so the curtain looks heavy at the bottom.
+    canvas.drawRect(
+      rect,
+      Paint()
+        ..shader = ui.Gradient.linear(
+          Offset.zero,
+          Offset(0, size.height),
+          const [Color(0x55000000), Color(0x00000000), Color(0x66000000)],
+          const [0, 0.4, 1],
+        ),
+    );
+    // Gold fringe along the bottom hem.
+    final fringeTop = size.height - 26;
+    canvas.drawRect(
+      Rect.fromLTWH(0, fringeTop, size.width, 6),
+      Paint()
+        ..shader = Palette.goldFoil.createShader(
+          Rect.fromLTWH(0, fringeTop, size.width, 6),
+        ),
+    );
+    final tassel = Paint()
+      ..color = Palette.gold
+      ..strokeWidth = 1.2;
+    for (var x = 2.0; x < size.width; x += 5) {
+      canvas.drawLine(
+        Offset(x, fringeTop + 6),
+        Offset(x, size.height - 4),
+        tassel,
+      );
+    }
+    // Inner edge highlight where the two curtains meet.
+    final edgeX = left ? size.width - 3 : 3.0;
+    canvas.drawLine(
+      Offset(edgeX, 0),
+      Offset(edgeX, size.height),
+      Paint()
+        ..color = Palette.gold.withValues(alpha: 0.5)
+        ..strokeWidth = 2,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_CurtainPainter oldDelegate) =>
+      oldDelegate.pull != pull || oldDelegate.left != left;
+}
+
+class _ValancePainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = Path()..moveTo(0, 0);
+    const swags = 6;
+    final sw = size.width / swags;
+    path.lineTo(0, size.height * 0.6);
+    for (var i = 0; i < swags; i++) {
+      path.quadraticBezierTo(
+        sw * (i + 0.5),
+        size.height * 1.15,
+        sw * (i + 1),
+        size.height * 0.6,
+      );
+    }
+    path
+      ..lineTo(size.width, 0)
+      ..close();
+    canvas
+      ..drawPath(
+        path,
+        Paint()
+          ..shader = ui.Gradient.linear(
+            Offset.zero,
+            Offset(0, size.height),
+            const [Color(0xFF4A0A14), Color(0xFF9C2034)],
+          ),
+      )
+      ..drawPath(
+        path,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.5
+          ..shader = Palette.goldFoil.createShader(Offset.zero & size),
+      );
+  }
+
+  @override
+  bool shouldRepaint(_ValancePainter oldDelegate) => false;
+}
