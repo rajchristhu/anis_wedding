@@ -5,7 +5,7 @@ import '../theme/palette.dart';
 /// Name of the developer shown in the watermark.
 const String developerName = 'Maria Christhu Rajan';
 
-/// A faint "Developed by" credit pinned to the bottom of the screen.
+/// A faint "Developed by" credit shown at the end of the page.
 class DeveloperWatermark extends StatelessWidget {
   /// Creates the watermark.
   const DeveloperWatermark({super.key});

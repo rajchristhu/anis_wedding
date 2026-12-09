@@ -13,7 +13,6 @@ import 'sections/hero_section.dart';
 import 'sections/scratch_section.dart';
 import 'services/music.dart';
 import 'theme/palette.dart';
-import 'widgets/developer_watermark.dart';
 import 'widgets/live_section.dart';
 import 'widgets/music_button.dart';
 import 'widgets/ornaments.dart';
@@ -153,13 +152,6 @@ class _InvitationPageState extends State<InvitationPage> {
                 },
               ),
             ),
-          // Developer credit, above everything including the intro.
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 6 + padding.bottom,
-            child: const Center(child: DeveloperWatermark()),
-          ),
         ],
       ),
     );

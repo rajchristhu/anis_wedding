@@ -6,6 +6,7 @@ import '../data/wedding_details.dart';
 import '../services/links.dart';
 import '../theme/palette.dart';
 import '../widgets/common.dart';
+import '../widgets/developer_watermark.dart';
 import '../widgets/gold_text.dart';
 import '../widgets/ornaments.dart';
 import '../widgets/reveal.dart';
@@ -18,7 +19,7 @@ class FooterSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 40, 20, 120),
+      padding: const EdgeInsets.fromLTRB(20, 40, 20, 90),
       child: Column(
         children: [
           const Reveal(child: GoldFlourish(width: 300)),
@@ -70,6 +71,9 @@ class FooterSection extends StatelessWidget {
             '#AnishWedsMejo',
             style: TextStyles.caps.copyWith(color: Palette.gold, fontSize: 12),
           ),
+          const SizedBox(height: 48),
+          // Developer credit at the very end of the page.
+          const DeveloperWatermark(),
         ],
       ),
     );
