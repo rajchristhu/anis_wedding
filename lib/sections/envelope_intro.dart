@@ -290,6 +290,7 @@ class _EnvelopeIntroState extends State<EnvelopeIntro>
                           const GoldText(
                             '${Wedding.groomShort}  &  ${Wedding.brideShort}',
                             shine: false,
+                            boldness: 1.3,
                             style: TextStyle(
                               fontFamily: Fonts.names,
                               fontSize: 44,

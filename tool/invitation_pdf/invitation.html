@@ -61,6 +61,7 @@
   .body { font-size: 18px; line-height: 1.45; }
   .italic { font-style: italic; }
   .rose { color: var(--rose); }
+  .names.rose { -webkit-text-stroke: 1.2px var(--rose); }
   .flourish { width: 230px; height: 42px; display: block; margin: 8px auto; }
 
   /* Page 1 – cover */
@@ -490,6 +491,12 @@
       t.setAttribute('text-anchor', 'middle'); t.setAttribute('fill', 'url(#g)');
       t.setAttribute('style', `font-family:${cs.fontFamily};font-size:${cs.fontSize};font-weight:${cs.fontWeight};letter-spacing:${cs.letterSpacing}`);
       t.textContent = text;
+      // Parisienne has one weight: thicken names with a matching gold outline.
+      if (el.classList.contains('names')) {
+        t.setAttribute('stroke', '#D4AE5E');
+        t.setAttribute('stroke-width', parseFloat(cs.fontSize) > 46 ? '1.5' : '1.3');
+        t.setAttribute('stroke-linejoin', 'round');
+      }
       svg.appendChild(t);
       // Keep inline layout for the date badge number.
       if (cs.display !== 'block') svg.style.display = 'inline-block';

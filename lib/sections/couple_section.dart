@@ -101,6 +101,10 @@ class CoupleSection extends StatelessWidget {
                 fontFamily: Fonts.names,
                 fontSize: 40,
                 color: Palette.rose,
+                shadows: [
+                  Shadow(color: Palette.rose, offset: Offset(0.7, 0)),
+                  Shadow(color: Palette.rose, offset: Offset(-0.7, 0)),
+                ],
               ),
             ),
           ),
@@ -248,6 +252,7 @@ class _HandwrittenNameState extends State<_HandwrittenName>
           fit: BoxFit.scaleDown,
           child: GoldText(
             widget.text,
+            boldness: 1.4,
             style: const TextStyle(
               fontFamily: Fonts.names,
               fontSize: 46,

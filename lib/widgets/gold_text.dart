@@ -17,6 +17,7 @@ class GoldText extends StatefulWidget {
     this.style = TextStyles.script,
     this.textAlign = TextAlign.center,
     this.shine = true,
+    this.boldness = 0,
     super.key,
   });
 
@@ -31,6 +32,10 @@ class GoldText extends StatefulWidget {
 
   /// Whether a light sweep travels across the letters now and then.
   final bool shine;
+
+  /// Width of a matching gold outline drawn under the letters, in logical
+  /// pixels. Thickens fonts that ship only a regular weight; 0 draws none.
+  final double boldness;
 
   @override
   State<GoldText> createState() => _GoldTextState();
@@ -105,11 +110,34 @@ class _GoldTextState extends State<GoldText>
     ).createShader(_bounds);
   }
 
-  Widget _text(double sweep) => Text(
-    widget.text,
-    textAlign: widget.textAlign,
-    style: widget.style.copyWith(foreground: Paint()..shader = _shader(sweep)),
-  );
+  Widget _text(double sweep) {
+    final shader = _shader(sweep);
+    final fill = Text(
+      widget.text,
+      textAlign: widget.textAlign,
+      style: widget.style.copyWith(foreground: Paint()..shader = shader),
+    );
+    if (widget.boldness <= 0) {
+      return fill;
+    }
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        Text(
+          widget.text,
+          textAlign: widget.textAlign,
+          style: widget.style.copyWith(
+            foreground: Paint()
+              ..shader = shader
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = widget.boldness
+              ..strokeJoin = StrokeJoin.round,
+          ),
+        ),
+        fill,
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
