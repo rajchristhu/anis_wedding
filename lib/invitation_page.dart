@@ -14,6 +14,7 @@ import 'sections/scratch_section.dart';
 import 'services/music.dart';
 import 'theme/palette.dart';
 import 'widgets/developer_watermark.dart';
+import 'widgets/live_section.dart';
 import 'widgets/music_button.dart';
 import 'widgets/ornaments.dart';
 import 'widgets/petal_rain.dart';
@@ -32,6 +33,42 @@ class _InvitationPageState extends State<InvitationPage> {
   final _scroll = ScrollController();
   final _opened = ValueNotifier<bool>(false);
   bool _introGone = false;
+  bool _precached = false;
+
+  // The page is drawn once at start-up (so the artwork is decoded and on the
+  // GPU), then kept off screen while the intro covers it, so each intro
+  // frame only has to draw the intro itself.
+  bool _pageShown = true;
+
+  Future<void> _primeThenHidePage() async {
+    await precacheImage(
+      const ResizeImage(
+        AssetImage('assets/images/save_the_date.webp'),
+        width: 1100,
+      ),
+      context,
+    );
+    await Future<void>.delayed(const Duration(milliseconds: 400));
+    if (mounted && !_opened.value) {
+      setState(() => _pageShown = false);
+    }
+  }
+
+  void _showPage() {
+    _opened.value = true;
+    if (!_pageShown) {
+      setState(() => _pageShown = true);
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_precached) {
+      _precached = true;
+      unawaited(_primeThenHidePage());
+    }
+  }
 
   @override
   void dispose() {
@@ -49,32 +86,50 @@ class _InvitationPageState extends State<InvitationPage> {
       body: Stack(
         children: [
           const Positioned.fill(child: DamaskBackground()),
+          // The page behind the intro stays frozen (no tickers) until the
+          // curtains start to part, so the opening animation runs smoothly.
           Positioned.fill(
-            child: Scrollbar(
-              controller: _scroll,
-              child: SingleChildScrollView(
-                controller: _scroll,
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 580),
-                    child: Column(
-                      children: [
-                        HeroSection(opened: _opened),
-                        const CoupleSection(),
-                        const ScratchSection(),
-                        const CountdownSection(),
-                        const EventsSection(),
-                        const CalendarSection(),
-                        const GuestbookSection(),
-                        const FooterSection(),
-                      ],
+            child: ValueListenableBuilder<bool>(
+              valueListenable: _opened,
+              builder: (context, opened, child) => Offstage(
+                offstage: !_pageShown,
+                child: TickerMode(enabled: opened, child: child!),
+              ),
+              child: RepaintBoundary(
+                child: Scrollbar(
+                  controller: _scroll,
+                  child: SingleChildScrollView(
+                    controller: _scroll,
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 580),
+                        child: Column(
+                          children: [
+                            LiveSection(child: HeroSection(opened: _opened)),
+                            const LiveSection(child: CoupleSection()),
+                            const LiveSection(child: ScratchSection()),
+                            const LiveSection(child: CountdownSection()),
+                            const LiveSection(child: EventsSection()),
+                            const LiveSection(child: CalendarSection()),
+                            const LiveSection(child: GuestbookSection()),
+                            const LiveSection(child: FooterSection()),
+                          ],
+                        ),
+                      ),
                     ),
                   ),
                 ),
               ),
             ),
           ),
-          const Positioned.fill(child: PetalRain()),
+          Positioned.fill(
+            child: ValueListenableBuilder<bool>(
+              valueListenable: _opened,
+              builder: (context, opened, child) =>
+                  opened ? child! : const SizedBox.shrink(),
+              child: const PetalRain(),
+            ),
+          ),
           Positioned(
             top: 0,
             left: 0,
@@ -91,9 +146,9 @@ class _InvitationPageState extends State<InvitationPage> {
             Positioned.fill(
               child: EnvelopeIntro(
                 onOpening: () => unawaited(_music.play()),
-                onRevealing: () => _opened.value = true,
+                onRevealing: _showPage,
                 onOpened: () {
-                  _opened.value = true;
+                  _showPage();
                   setState(() => _introGone = true);
                 },
               ),

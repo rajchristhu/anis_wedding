@@ -59,22 +59,26 @@ class _MusicButtonState extends State<MusicButton>
           onTap: () => unawaited(widget.music.toggle()),
           child: RotationTransition(
             turns: _spin,
-            child: Container(
-              width: 52,
-              height: 52,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: Palette.goldFoil,
-                boxShadow: [
-                  BoxShadow(
-                    color: Palette.gold.withValues(alpha: playing ? 0.6 : 0.2),
-                    blurRadius: playing ? 22 : 8,
-                  ),
-                ],
-              ),
-              child: Icon(
-                playing ? Icons.music_note : Icons.music_off,
-                color: Palette.maroon,
+            child: RepaintBoundary(
+              child: Container(
+                width: 52,
+                height: 52,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: Palette.goldFoil,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Palette.gold.withValues(
+                        alpha: playing ? 0.6 : 0.2,
+                      ),
+                      blurRadius: playing ? 12 : 6,
+                    ),
+                  ],
+                ),
+                child: Icon(
+                  playing ? Icons.music_note : Icons.music_off,
+                  color: Palette.maroon,
+                ),
               ),
             ),
           ),

@@ -107,7 +107,7 @@ class _GoldButtonState extends State<GoldButton> {
                       color: Palette.gold.withValues(
                         alpha: _hover ? 0.45 : 0.18,
                       ),
-                      blurRadius: _hover ? 22 : 12,
+                      blurRadius: _hover ? 16 : 8,
                     ),
                   ],
                 ),
@@ -177,8 +177,8 @@ class OrnateCard extends StatelessWidget {
             boxShadow: const [
               BoxShadow(
                 color: Color(0x66000000),
-                blurRadius: 30,
-                offset: Offset(0, 14),
+                blurRadius: 16,
+                offset: Offset(0, 10),
               ),
             ],
           ),

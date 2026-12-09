@@ -105,126 +105,161 @@ class _EnvelopeIntroState extends State<EnvelopeIntro>
     _open.forward();
   }
 
+  // Derived animations for the parts of the intro. Each one drives a
+  // transform or opacity over a cached (RepaintBoundary) child, so the
+  // expensive painting happens once and every frame only moves layers.
+  late final Animation<double> _visible = ReverseAnimation(_fade);
+  late final Animation<double> _textOpacity = ReverseAnimation(
+    CurvedAnimation(
+      parent: _open,
+      curve: const Interval(0, 0.1, curve: Curves.easeIn),
+    ),
+  );
+  late final Animation<double> _hintPulse = _idle.drive(
+    Tween<double>(begin: 0.55, end: 1),
+  );
+
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _open,
-      builder: (context, _) {
-        return GestureDetector(
-          // Tapping anywhere opens the invitation and blocks the page below.
-          behavior: HitTestBehavior.opaque,
-          onTap: _onTapSeal,
-          child: Opacity(
-            opacity: 1 - _fade.value,
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final w = constraints.maxWidth;
-                return Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    _buildCurtains(w),
-                    _buildGlow(),
-                    _buildDoor(w, left: true),
-                    _buildDoor(w, left: false),
-                    _buildSealAndText(),
-                  ],
-                );
-              },
-            ),
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _buildGlow() {
-    final t = _glow.value;
-    if (t == 0) {
-      return const SizedBox.shrink();
-    }
-    return IgnorePointer(
-      child: Opacity(
-        opacity: math.sin(t * math.pi).clamp(0, 1),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: RadialGradient(
-              radius: 0.2 + t * 1.2,
-              colors: const [
-                Color(0xFFFFF4D6),
-                Color(0x66E8C77A),
-                Color(0x00E8C77A),
+    return GestureDetector(
+      // Tapping anywhere opens the invitation and blocks the page below.
+      behavior: HitTestBehavior.opaque,
+      onTap: _onTapSeal,
+      child: FadeTransition(
+        opacity: _visible,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final w = constraints.maxWidth;
+            return Stack(
+              fit: StackFit.expand,
+              children: [
+                _buildCurtain(w, left: true),
+                _buildCurtain(w, left: false),
+                const Align(
+                  alignment: Alignment.topCenter,
+                  child: RepaintBoundary(
+                    child: SizedBox(
+                      height: 46,
+                      width: double.infinity,
+                      child: CustomPaint(painter: _ValancePainter()),
+                    ),
+                  ),
+                ),
+                _buildGlow(),
+                _buildDoor(w, left: true),
+                _buildDoor(w, left: false),
+                _buildSealAndText(),
               ],
-            ),
-          ),
+            );
+          },
         ),
       ),
     );
   }
 
-  Widget _buildCurtains(double width) {
-    final t = _curtains.value;
-    Widget curtain({required bool left}) {
-      return Align(
-        alignment: left ? Alignment.centerLeft : Alignment.centerRight,
-        child: Transform(
-          alignment: left ? Alignment.centerLeft : Alignment.centerRight,
-          transform: Matrix4.identity()
-            ..translateByDouble((left ? -1 : 1) * width * 0.12 * t, 0, 0, 1)
-            ..scaleByDouble(1 - 0.88 * t, 1, 1, 1),
-          child: SizedBox(
-            width: width / 2 + 2,
-            height: double.infinity,
-            child: CustomPaint(
-              painter: _CurtainPainter(left: left, pull: t),
+  Widget _buildGlow() {
+    return IgnorePointer(
+      child: AnimatedBuilder(
+        animation: _glow,
+        child: const RepaintBoundary(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: RadialGradient(
+                radius: 0.7,
+                colors: [
+                  Color(0xFFFFF4D6),
+                  Color(0x66E8C77A),
+                  Color(0x00E8C77A),
+                ],
+              ),
             ),
           ),
         ),
-      );
-    }
+        builder: (context, child) {
+          final t = _glow.value;
+          if (t == 0 || t == 1) {
+            return const SizedBox.shrink();
+          }
+          return Opacity(
+            opacity: math.sin(t * math.pi).clamp(0.0, 1.0),
+            child: Transform.scale(scale: 0.3 + t * 1.7, child: child),
+          );
+        },
+      ),
+    );
+  }
 
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        curtain(left: true),
-        curtain(left: false),
-        // Valance across the top.
-        Align(
-          alignment: Alignment.topCenter,
+  Widget _buildCurtain(double width, {required bool left}) {
+    final align = left ? Alignment.centerLeft : Alignment.centerRight;
+    return Align(
+      alignment: align,
+      child: AnimatedBuilder(
+        animation: _curtains,
+        child: RepaintBoundary(
           child: SizedBox(
-            height: 46,
-            width: double.infinity,
-            child: CustomPaint(painter: _ValancePainter()),
+            width: width / 2 + 2,
+            height: double.infinity,
+            child: CustomPaint(painter: _CurtainPainter(left: left)),
           ),
         ),
-      ],
+        builder: (context, child) {
+          final t = _curtains.value;
+          return Transform(
+            alignment: align,
+            transform: Matrix4.identity()
+              ..translateByDouble((left ? -1 : 1) * width * 0.12 * t, 0, 0, 1)
+              ..scaleByDouble(1 - 0.88 * t, 1, 1, 1),
+            child: child,
+          );
+        },
+      ),
     );
   }
 
   Widget _buildDoor(double width, {required bool left}) {
-    final t = _doors.value;
-    if (t >= 1) {
-      return const SizedBox.shrink();
-    }
-    final angle = (left ? 1 : -1) * t * math.pi * 0.55;
+    final align = left ? Alignment.centerLeft : Alignment.centerRight;
     return Align(
-      alignment: left ? Alignment.centerLeft : Alignment.centerRight,
-      child: Transform(
-        alignment: left ? Alignment.centerLeft : Alignment.centerRight,
-        transform: Matrix4.identity()
-          ..setEntry(3, 2, 0.0011)
-          ..rotateY(angle),
+      alignment: align,
+      child: AnimatedBuilder(
+        animation: _doors,
         child: SizedBox(
           width: width / 2 + 0.5,
           height: double.infinity,
-          child: _DoorPanel(left: left, shade: t),
+          child: RepaintBoundary(child: _DoorPanel(left: left)),
         ),
+        builder: (context, child) {
+          final t = _doors.value;
+          if (t >= 1) {
+            return const SizedBox.shrink();
+          }
+          return Transform(
+            alignment: align,
+            // A flat 2D fold towards the outer edge. (A real 3D perspective
+            // rotation caused a long one-off stall in browsers.)
+            transform: Matrix4.diagonal3Values(
+              math.cos(t * math.pi / 2),
+              1 - 0.04 * math.sin(t * math.pi),
+              1,
+            ),
+            child: Stack(
+              children: [
+                child!,
+                // Darken as the door turns away from the light.
+                if (t > 0)
+                  Positioned.fill(
+                    child: ColoredBox(
+                      color: Colors.black.withValues(alpha: t * 0.55),
+                    ),
+                  ),
+              ],
+            ),
+          );
+        },
       ),
     );
   }
 
   Widget _buildSealAndText() {
-    final s = _seal.value;
-    final textOpacity = (1 - s * 1.6).clamp(0.0, 1.0);
     return Center(
       child: SingleChildScrollView(
         physics: const NeverScrollableScrollPhysics(),
@@ -232,35 +267,9 @@ class _EnvelopeIntroState extends State<EnvelopeIntro>
           alignment: Alignment.center,
           children: [
             Positioned.fill(
-              child: Opacity(
-                opacity: textOpacity,
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: const Color(0xF0250408),
-                    borderRadius: BorderRadius.circular(18),
-                    border: Border.all(
-                      color: Palette.gold.withValues(alpha: 0.75),
-                    ),
-                    boxShadow: const [
-                      BoxShadow(
-                        color: Color(0xAA000000),
-                        blurRadius: 40,
-                        offset: Offset(0, 16),
-                      ),
-                    ],
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(6),
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(
-                          color: Palette.gold.withValues(alpha: 0.3),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
+              child: FadeTransition(
+                opacity: _textOpacity,
+                child: const RepaintBoundary(child: _Plaque()),
               ),
             ),
             Padding(
@@ -268,33 +277,36 @@ class _EnvelopeIntroState extends State<EnvelopeIntro>
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Opacity(
-                    opacity: textOpacity,
-                    child: Column(
-                      children: [
-                        Text(
-                          'TOGETHER WITH THEIR FAMILIES',
-                          style: TextStyles.caps.copyWith(fontSize: 11),
-                        ),
-                        const SizedBox(height: 14),
-                        const GoldText(
-                          '${Wedding.groomShort}  &  ${Wedding.brideShort}',
-                          style: TextStyle(
-                            fontFamily: Fonts.script,
-                            fontSize: 52,
-                            height: 1.1,
+                  FadeTransition(
+                    opacity: _textOpacity,
+                    child: RepaintBoundary(
+                      child: Column(
+                        children: [
+                          Text(
+                            'TOGETHER WITH THEIR FAMILIES',
+                            style: TextStyles.caps.copyWith(fontSize: 11),
                           ),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          '24 · 12 · 2026',
-                          style: TextStyles.caps.copyWith(
-                            fontSize: 15,
-                            letterSpacing: 5,
+                          const SizedBox(height: 14),
+                          const GoldText(
+                            '${Wedding.groomShort}  &  ${Wedding.brideShort}',
+                            shine: false,
+                            style: TextStyle(
+                              fontFamily: Fonts.script,
+                              fontSize: 52,
+                              height: 1.1,
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 34),
-                      ],
+                          const SizedBox(height: 6),
+                          Text(
+                            '24 · 12 · 2026',
+                            style: TextStyles.caps.copyWith(
+                              fontSize: 15,
+                              letterSpacing: 5,
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                        ],
+                      ),
                     ),
                   ),
                   Semantics(
@@ -306,20 +318,22 @@ class _EnvelopeIntroState extends State<EnvelopeIntro>
                       child: GestureDetector(
                         onTap: _onTapSeal,
                         child: AnimatedBuilder(
-                          animation: _idle,
-                          builder: (context, _) {
+                          animation: Listenable.merge([_idle, _seal]),
+                          child: const RepaintBoundary(child: _WaxSeal()),
+                          builder: (context, child) {
+                            final s = _seal.value;
                             final pulse = _idle.value;
                             final scale = s < 0.3
                                 ? 1 + s * 0.8 + pulse * 0.04
                                 : (1.24 - (s - 0.3) * 1.8).clamp(0.0, 2.0);
+                            final opacity = (1 - s).clamp(0.0, 1.0);
                             return Transform.rotate(
                               angle: s * math.pi * 0.6,
                               child: Transform.scale(
                                 scale: scale,
-                                child: Opacity(
-                                  opacity: (1 - s).clamp(0.0, 1.0),
-                                  child: _WaxSeal(glow: 0.35 + pulse * 0.4),
-                                ),
+                                child: opacity >= 1
+                                    ? child
+                                    : Opacity(opacity: opacity, child: child),
                               ),
                             );
                           },
@@ -327,29 +341,27 @@ class _EnvelopeIntroState extends State<EnvelopeIntro>
                       ),
                     ),
                   ),
-                  const SizedBox(height: 26),
-                  Opacity(
-                    opacity: textOpacity,
-                    child: AnimatedBuilder(
-                      animation: _idle,
-                      builder: (context, child) => Opacity(
-                        opacity: 0.55 + 0.45 * _idle.value,
-                        child: child,
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.touch_app_outlined,
-                            color: Palette.champagne,
-                            size: 18,
-                          ),
-                          const SizedBox(width: 8),
-                          Text(
-                            'TAP THE SEAL TO OPEN',
-                            style: TextStyles.caps.copyWith(fontSize: 11),
-                          ),
-                        ],
+                  const SizedBox(height: 4),
+                  FadeTransition(
+                    opacity: _textOpacity,
+                    child: FadeTransition(
+                      opacity: _hintPulse,
+                      child: RepaintBoundary(
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.touch_app_outlined,
+                              color: Palette.champagne,
+                              size: 18,
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              'TAP THE SEAL TO OPEN',
+                              style: TextStyles.caps.copyWith(fontSize: 11),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -363,11 +375,41 @@ class _EnvelopeIntroState extends State<EnvelopeIntro>
   }
 }
 
+class _Plaque extends StatelessWidget {
+  const _Plaque();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: const Color(0xF0250408),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: Palette.gold.withValues(alpha: 0.75)),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0xAA000000),
+            blurRadius: 16,
+            offset: Offset(0, 10),
+          ),
+        ],
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(6),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: Palette.gold.withValues(alpha: 0.3)),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _DoorPanel extends StatelessWidget {
-  const _DoorPanel({required this.left, required this.shade});
+  const _DoorPanel({required this.left});
 
   final bool left;
-  final double shade;
 
   @override
   Widget build(BuildContext context) {
@@ -417,57 +459,47 @@ class _DoorPanel extends StatelessWidget {
             decoration: const BoxDecoration(gradient: Palette.goldFoil),
           ),
         ),
-        // Darken as the door turns away from the light.
-        IgnorePointer(
-          child: ColoredBox(
-            color: Colors.black.withValues(alpha: shade * 0.55),
-          ),
-        ),
       ],
     );
   }
 }
 
 class _WaxSeal extends StatelessWidget {
-  const _WaxSeal({required this.glow});
-
-  final double glow;
+  const _WaxSeal();
 
   @override
   Widget build(BuildContext context) {
+    // The glow is a soft radial gradient rather than a blurred shadow,
+    // which is far cheaper to draw on every frame of the pulse.
     return Container(
-      width: 132,
-      height: 132,
-      decoration: BoxDecoration(
+      width: 180,
+      height: 180,
+      decoration: const BoxDecoration(
         shape: BoxShape.circle,
-        boxShadow: [
-          BoxShadow(
-            color: Palette.gold.withValues(alpha: glow),
-            blurRadius: 40,
-            spreadRadius: 4,
-          ),
-          const BoxShadow(
-            color: Color(0x99000000),
-            blurRadius: 18,
-            offset: Offset(0, 8),
-          ),
-        ],
+        gradient: RadialGradient(
+          colors: [Color(0x00E8C77A), Color(0x99E8C77A), Color(0x00E8C77A)],
+          stops: [0.6, 0.72, 1],
+        ),
       ),
-      child: CustomPaint(
-        painter: const _SealPainter(),
-        child: Center(
-          child: Text(
-            'A&M',
-            style: TextStyle(
-              fontFamily: Fonts.script,
-              fontSize: 40,
-              color: Palette.wine,
-              shadows: [
-                Shadow(
-                  color: Colors.white.withValues(alpha: 0.5),
-                  offset: const Offset(0, 1),
-                ),
-              ],
+      alignment: Alignment.center,
+      child: SizedBox.square(
+        dimension: 132,
+        child: CustomPaint(
+          painter: const _SealPainter(),
+          child: Center(
+            child: Text(
+              'A&M',
+              style: TextStyle(
+                fontFamily: Fonts.script,
+                fontSize: 40,
+                color: Palette.wine,
+                shadows: [
+                  Shadow(
+                    color: Colors.white.withValues(alpha: 0.5),
+                    offset: const Offset(0, 1),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -537,10 +569,9 @@ class _SealPainter extends CustomPainter {
 }
 
 class _CurtainPainter extends CustomPainter {
-  _CurtainPainter({required this.left, required this.pull});
+  const _CurtainPainter({required this.left});
 
   final bool left;
-  final double pull;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -605,11 +636,12 @@ class _CurtainPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_CurtainPainter oldDelegate) =>
-      oldDelegate.pull != pull || oldDelegate.left != left;
+  bool shouldRepaint(_CurtainPainter oldDelegate) => oldDelegate.left != left;
 }
 
 class _ValancePainter extends CustomPainter {
+  const _ValancePainter();
+
   @override
   void paint(Canvas canvas, Size size) {
     final path = Path()..moveTo(0, 0);

@@ -229,9 +229,11 @@ class _ScratchHeartState extends State<_ScratchHeart>
             onPointerDown: (e) => _scratch(e.localPosition),
             onPointerMove: (e) => _scratch(e.localPosition),
             onPointerUp: (_) => _strokes.add(null),
-            child: CustomPaint(
-              size: _size,
-              painter: _FoilPainter(_strokes, _heart, _strokes.length),
+            child: RepaintBoundary(
+              child: CustomPaint(
+                size: _size,
+                painter: _FoilPainter(_strokes, _heart, _strokes.length),
+              ),
             ),
           ),
         ),

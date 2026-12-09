@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
@@ -29,6 +30,18 @@ class _HeroSectionState extends State<HeroSection>
     vsync: this,
     duration: const Duration(seconds: 24),
   );
+  late final Animation<double> _titleIn = CurvedAnimation(
+    parent: _enter,
+    curve: const Interval(0, 0.5, curve: Curves.easeOut),
+  );
+  late final Animation<Offset> _titleSlide = Tween<Offset>(
+    begin: const Offset(0, -1),
+    end: Offset.zero,
+  ).animate(_titleIn);
+  late final Animation<double> _raysIn = CurvedAnimation(
+    parent: _enter,
+    curve: Curves.easeOutCubic,
+  ).drive(Tween<double>(begin: 0, end: 0.9));
   Offset _tilt = Offset.zero;
 
   @override
@@ -67,140 +80,205 @@ class _HeroSectionState extends State<HeroSection>
     final width = math.min(MediaQuery.sizeOf(context).width - 48, 440.0);
     return Padding(
       padding: const EdgeInsets.only(top: 70, bottom: 30),
-      child: AnimatedBuilder(
-        animation: Listenable.merge([_enter, _ambient]),
-        builder: (context, _) {
-          final e = Curves.easeOutCubic.transform(_enter.value);
-          final title = Curves.easeOut.transform(
-            (_enter.value * 2).clamp(0, 1),
-          );
-          final float = math.sin(_ambient.value * math.pi * 2 * 4) * 6;
-          return Column(
-            children: [
-              Opacity(
-                opacity: title,
-                child: Transform.translate(
-                  offset: Offset(0, -20 * (1 - title)),
-                  child: Text(
-                    'WELCOME TO OUR WEDDING',
-                    style: TextStyles.caps.copyWith(
-                      letterSpacing: 4 + 3 * (1 - title),
-                    ),
+      child: Column(
+        children: [
+          FadeTransition(
+            opacity: _titleIn,
+            child: SlideTransition(
+              position: _titleSlide,
+              child: Text(
+                'WELCOME TO OUR WEDDING',
+                style: TextStyles.caps.copyWith(letterSpacing: 4),
+              ),
+            ),
+          ),
+          const SizedBox(height: 34),
+          SizedBox(
+            width: width + 60,
+            height: width * 1.5 + 60,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                // Rotating light rays: painted once, then only the layer turns.
+                FadeTransition(
+                  opacity: _raysIn,
+                  child: RotationTransition(
+                    turns: _ambient,
+                    child: const RepaintBoundary(child: _Rays()),
                   ),
                 ),
-              ),
-              const SizedBox(height: 34),
-              SizedBox(
-                width: width + 60,
-                height: width * 1.5 + 60,
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    // Rotating light rays, faded out towards the edge.
-                    ShaderMask(
-                      blendMode: BlendMode.dstIn,
-                      shaderCallback: (bounds) => const RadialGradient(
-                        colors: [Colors.white, Color(0x00FFFFFF)],
-                        stops: [0.25, 0.75],
-                      ).createShader(bounds),
-                      child: Opacity(
-                        opacity: e * 0.9,
-                        child: Transform.rotate(
-                          angle: _ambient.value * math.pi * 2,
-                          child: Transform.scale(
-                            scale: 1.5,
-                            child: Container(
-                              decoration: const BoxDecoration(
-                                shape: BoxShape.circle,
-                                gradient: SweepGradient(
-                                  colors: [
-                                    Color(0x00E8C77A),
-                                    Color(0x33E8C77A),
-                                    Color(0x00E8C77A),
-                                    Color(0x00E8C77A),
-                                    Color(0x33E8C77A),
-                                    Color(0x00E8C77A),
-                                    Color(0x00E8C77A),
-                                    Color(0x33E8C77A),
-                                    Color(0x00E8C77A),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
+                MouseRegion(
+                  onHover: (event) {
+                    final box = context.findRenderObject() as RenderBox?;
+                    if (box == null) {
+                      return;
+                    }
+                    final local = box.globalToLocal(event.position);
+                    setState(() {
+                      _tilt = Offset(
+                        (local.dx / box.size.width - 0.5) * 2,
+                        (local.dy / box.size.height - 0.5) * 2,
+                      );
+                    });
+                  },
+                  onExit: (_) => setState(() => _tilt = Offset.zero),
+                  child: AnimatedBuilder(
+                    animation: Listenable.merge([_enter, _ambient]),
+                    child: Stack(
+                      children: [
+                        RepaintBoundary(child: _FramedArtwork(width: width)),
+                        Positioned.fill(
+                          left: 13,
+                          top: 13,
+                          right: 13,
+                          bottom: 13,
+                          child: _Glint(ambient: _ambient),
                         ),
-                      ),
+                      ],
                     ),
-                    MouseRegion(
-                      onHover: (event) {
-                        final box = context.findRenderObject() as RenderBox?;
-                        if (box == null) {
-                          return;
-                        }
-                        final local = box.globalToLocal(event.position);
-                        setState(() {
-                          _tilt = Offset(
-                            (local.dx / box.size.width - 0.5) * 2,
-                            (local.dy / box.size.height - 0.5) * 2,
-                          );
-                        });
-                      },
-                      onExit: (_) => setState(() => _tilt = Offset.zero),
-                      child: Opacity(
-                        opacity: e,
-                        child: Transform(
-                          alignment: Alignment.center,
-                          transform: Matrix4.identity()
-                            ..setEntry(3, 2, 0.0012)
-                            ..rotateX(-_tilt.dy * 0.12 + (1 - e) * 0.9)
-                            ..rotateY(_tilt.dx * 0.12)
-                            ..translateByDouble(0, float, 0, 1)
-                            ..scaleByDouble(0.7 + 0.3 * e, 0.7 + 0.3 * e, 1, 1),
-                          child: _FramedArtwork(
-                            width: width,
-                            glint: _ambient.value,
-                          ),
-                        ),
-                      ),
-                    ),
+                    builder: (context, child) {
+                      final e = Curves.easeOutCubic.transform(_enter.value);
+                      final float =
+                          math.sin(_ambient.value * math.pi * 2 * 4) * 6;
+                      final framed = Transform(
+                        alignment: Alignment.center,
+                        // 2D only: rises and grows into place, then
+                        // floats; drifts gently towards the mouse.
+                        transform: Matrix4.identity()
+                          ..translateByDouble(
+                            _tilt.dx * 8,
+                            float + 60 * (1 - e) + _tilt.dy * 8,
+                            0,
+                            1,
+                          )
+                          ..rotateZ(_tilt.dx * 0.015)
+                          ..scaleByDouble(0.7 + 0.3 * e, 0.7 + 0.3 * e, 1, 1),
+                        child: child,
+                      );
+                      // Never fully transparent, so the artwork is uploaded to
+                      // the GPU before the curtains open rather than during.
+                      return e >= 1
+                          ? framed
+                          : Opacity(opacity: math.max(e, 0.01), child: framed);
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Rays extends StatelessWidget {
+  const _Rays();
+
+  @override
+  Widget build(BuildContext context) {
+    return const CustomPaint(size: Size.infinite, painter: _RaysPainter());
+  }
+}
+
+/// Soft gold light rays fading out from the centre, drawn as wedges with a
+/// radial gradient: no masking layer needed.
+class _RaysPainter extends CustomPainter {
+  const _RaysPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = size.center(Offset.zero);
+    final r = size.longestSide * 0.62;
+    final paint = Paint()
+      ..shader = ui.Gradient.radial(
+        c,
+        r,
+        const [Color(0x40E8C77A), Color(0x14E8C77A), Color(0x00E8C77A)],
+        const [0, 0.5, 1],
+      );
+    for (var i = 0; i < 12; i++) {
+      final a = i * math.pi / 6;
+      final w = i.isEven ? 0.13 : 0.05;
+      final path = Path()
+        ..moveTo(c.dx, c.dy)
+        ..lineTo(c.dx + math.cos(a - w) * r, c.dy + math.sin(a - w) * r)
+        ..lineTo(c.dx + math.cos(a + w) * r, c.dy + math.sin(a + w) * r)
+        ..close();
+      canvas.drawPath(path, paint);
+    }
+    canvas.drawCircle(
+      c,
+      r * 0.55,
+      Paint()
+        ..shader = ui.Gradient.radial(c, r * 0.55, const [
+          Color(0x2EE8C77A),
+          Color(0x00E8C77A),
+        ]),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_RaysPainter oldDelegate) => false;
+}
+
+/// A diagonal light sweep over the artwork, every 6 seconds.
+class _Glint extends StatelessWidget {
+  const _Glint({required this.ambient});
+
+  final Animation<double> ambient;
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      child: RepaintBoundary(
+        child: AnimatedBuilder(
+          animation: ambient,
+          builder: (context, _) {
+            final phase = (ambient.value * 4) % 1.0;
+            // Only paint while the sweep is actually over the image.
+            if (phase > 0.55) {
+              return const SizedBox.shrink();
+            }
+            final x = -2.5 + phase * 8;
+            return DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment(x - 0.6, -1),
+                  end: Alignment(x + 0.6, 1),
+                  colors: const [
+                    Color(0x00FFFFFF),
+                    Color(0x55FFFFFF),
+                    Color(0x00FFFFFF),
                   ],
                 ),
               ),
-            ],
-          );
-        },
+            );
+          },
+        ),
       ),
     );
   }
 }
 
 class _FramedArtwork extends StatelessWidget {
-  const _FramedArtwork({required this.width, required this.glint});
+  const _FramedArtwork({required this.width});
 
   final double width;
-  final double glint;
 
   @override
   Widget build(BuildContext context) {
-    // The glint sweeps once every 6 seconds (4 times per ambient cycle).
-    final phase = (glint * 4) % 1.0;
-    final x = -2.5 + phase * 8;
     return Container(
       width: width,
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
         gradient: Palette.goldFoil,
         borderRadius: BorderRadius.circular(4),
-        boxShadow: [
+        boxShadow: const [
           BoxShadow(
-            color: Palette.gold.withValues(alpha: 0.35),
-            blurRadius: 50,
-            spreadRadius: 2,
-          ),
-          const BoxShadow(
-            color: Color(0xAA000000),
-            blurRadius: 30,
-            offset: Offset(0, 20),
+            color: Color(0x99000000),
+            blurRadius: 18,
+            offset: Offset(0, 14),
           ),
         ],
       ),
@@ -219,23 +297,6 @@ class _FramedArtwork extends StatelessWidget {
                 width: width,
                 fit: BoxFit.cover,
                 cacheWidth: 1100,
-              ),
-            ),
-            Positioned.fill(
-              child: IgnorePointer(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment(x - 0.6, -1),
-                      end: Alignment(x + 0.6, 1),
-                      colors: const [
-                        Color(0x00FFFFFF),
-                        Color(0x55FFFFFF),
-                        Color(0x00FFFFFF),
-                      ],
-                    ),
-                  ),
-                ),
               ),
             ),
             const Positioned(left: 2, top: 2, child: GoldCorner(size: 54)),

@@ -58,11 +58,17 @@ The project is set up for Firebase Hosting (`firebase.json`, `.firebaserc`).
 ### Deploy from your computer
 
 ```bash
-flutter build web --release --no-web-resources-cdn
+flutter build web --release --wasm --no-web-resources-cdn
 firebase deploy --only hosting
 ```
 
 The site goes live at `https://<project-id>.web.app`.
+
+`--wasm` builds Flutter's WebAssembly renderer, which draws on a background
+thread so taps and scrolling stay smooth. Browsers without WebAssembly GC
+support (for example Safari before 18.2) automatically get the JavaScript
+version from the same build. `firebase.json` sends the cross-origin
+isolation headers this renderer needs to use its background thread.
 
 ### Deploy automatically from GitHub (optional)
 

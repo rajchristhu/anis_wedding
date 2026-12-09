@@ -107,10 +107,15 @@ class _EventCardState extends State<_EventCard> {
         duration: const Duration(milliseconds: 250),
         builder: (context, tilt, child) => Transform(
           alignment: Alignment.center,
+          // A gentle 2D lift while hovered.
           transform: Matrix4.identity()
-            ..setEntry(3, 2, 0.001)
-            ..rotateX(-tilt.dy * 0.15)
-            ..rotateY(tilt.dx * 0.15),
+            ..translateByDouble(tilt.dx * 6, tilt == Offset.zero ? 0 : -6, 0, 1)
+            ..scaleByDouble(
+              tilt == Offset.zero ? 1 : 1.015,
+              tilt == Offset.zero ? 1 : 1.015,
+              1,
+              1,
+            ),
           child: child,
         ),
         child: OrnateCard(
@@ -125,7 +130,7 @@ class _EventCardState extends State<_EventCard> {
                   boxShadow: [
                     BoxShadow(
                       color: Palette.gold.withValues(alpha: 0.4),
-                      blurRadius: 20,
+                      blurRadius: 10,
                     ),
                   ],
                 ),

@@ -84,9 +84,12 @@ class _RevealState extends State<Reveal> with SingleTickerProviderStateMixin {
       onVisibilityChanged: _onVisibility,
       child: AnimatedBuilder(
         animation: _curve,
-        child: widget.child,
+        child: RepaintBoundary(child: widget.child),
         builder: (context, child) {
           final t = _curve.value;
+          if (t >= 1) {
+            return child!;
+          }
           final inv = 1 - t;
           final Matrix4 transform = switch (widget.style) {
             RevealStyle.rise => Matrix4.translationValues(0, 48 * inv, 0),

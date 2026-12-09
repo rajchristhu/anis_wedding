@@ -118,12 +118,6 @@ class _Tile extends StatelessWidget {
         ),
         borderRadius: BorderRadius.circular(10),
         border: Border.all(color: Palette.gold.withValues(alpha: 0.7)),
-        boxShadow: [
-          BoxShadow(
-            color: Palette.gold.withValues(alpha: 0.15),
-            blurRadius: 16,
-          ),
-        ],
       ),
       child: Column(
         children: [
