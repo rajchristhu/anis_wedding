@@ -57,7 +57,7 @@ class CoupleSection extends StatelessWidget {
           const Reveal(child: GoldFlourish(width: 280)),
           const SizedBox(height: 40),
           const SectionHeader(
-            title: 'Wedding',
+            title: 'Wedding Invitation',
             kicker: 'With the blessings of',
           ),
           const SizedBox(height: 24),
@@ -101,8 +101,8 @@ class CoupleSection extends StatelessWidget {
             child: Text(
               '&',
               style: TextStyle(
-                fontFamily: Fonts.script,
-                fontSize: 46,
+                fontFamily: Fonts.names,
+                fontSize: 40,
                 color: Palette.rose,
               ),
             ),
@@ -252,9 +252,9 @@ class _HandwrittenNameState extends State<_HandwrittenName>
           child: GoldText(
             widget.text,
             style: const TextStyle(
-              fontFamily: Fonts.script,
-              fontSize: 54,
-              height: 1.2,
+              fontFamily: Fonts.names,
+              fontSize: 46,
+              height: 1.35,
             ),
           ),
         ),

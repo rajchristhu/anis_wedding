@@ -114,13 +114,13 @@ abstract final class Wedding {
     place: 'Chinnavilai, Kanyakumari, India',
   );
 
-  /// Groom's reception, 23 December 2026, 7:00 PM IST.
+  /// Groom's reception, 23 December 2026, 5:00 PM IST.
   static final WeddingEvent reception = WeddingEvent(
     title: "Groom's Reception",
-    subtitle: 'An evening of love, music & feasting',
-    startUtc: DateTime.utc(2026, 12, 23, 13, 30),
-    endUtc: DateTime.utc(2026, 12, 23, 16, 30),
-    timeLabel: '7:00 PM',
+    subtitle: 'An evening of love, music & feast',
+    startUtc: DateTime.utc(2026, 12, 23, 11, 30),
+    endUtc: DateTime.utc(2026, 12, 23, 14, 30),
+    timeLabel: '5:00 PM',
     weekday: 'Wednesday',
     venue: "St. Peter's Hall",
     address: 'Kadiapattanam, Kanyakumari, India',

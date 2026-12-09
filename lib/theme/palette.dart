@@ -46,8 +46,11 @@ abstract final class Palette {
 
 /// Font families bundled in assets/fonts.
 abstract final class Fonts {
-  /// Flowing script for names and headings.
+  /// Flowing script for headings.
   static const String script = 'GreatVibes';
+
+  /// Readable calligraphy for the couple's names and monogram.
+  static const String names = 'Parisienne';
 
   /// Engraved capitals for labels.
   static const String caps = 'Cinzel';

@@ -46,7 +46,11 @@ class FooterSection extends StatelessWidget {
             style: RevealStyle.zoom,
             child: GoldText(
               '${Wedding.groomShort} & ${Wedding.brideShort}',
-              style: TextStyle(fontFamily: Fonts.script, fontSize: 64),
+              style: TextStyle(
+                fontFamily: Fonts.names,
+                fontSize: 52,
+                height: 1.35,
+              ),
             ),
           ),
           const SizedBox(height: 26),

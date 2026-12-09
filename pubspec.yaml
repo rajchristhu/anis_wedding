@@ -31,6 +31,9 @@ flutter:
     - family: GreatVibes
       fonts:
         - asset: assets/fonts/GreatVibes-Regular.ttf
+    - family: Parisienne
+      fonts:
+        - asset: assets/fonts/Parisienne-Regular.ttf
     - family: Cinzel
       fonts:
         - asset: assets/fonts/Cinzel-400.ttf

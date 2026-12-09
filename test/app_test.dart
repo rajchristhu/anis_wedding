@@ -12,6 +12,14 @@ void main() {
     );
   });
 
+  test('reception is at 5:00 PM IST', () {
+    expect(Wedding.reception.timeLabel, '5:00 PM');
+    expect(
+      Links.calendar(Wedding.reception).queryParameters['dates'],
+      '20261223T113000Z/20261223T143000Z',
+    );
+  });
+
   test('calendar link carries UTC times and venue', () {
     final uri = Links.calendar(Wedding.wedding);
     expect(uri.queryParameters['dates'], '20261224T043000Z/20261224T073000Z');

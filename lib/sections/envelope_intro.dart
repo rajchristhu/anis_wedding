@@ -291,9 +291,9 @@ class _EnvelopeIntroState extends State<EnvelopeIntro>
                             '${Wedding.groomShort}  &  ${Wedding.brideShort}',
                             shine: false,
                             style: TextStyle(
-                              fontFamily: Fonts.script,
-                              fontSize: 52,
-                              height: 1.1,
+                              fontFamily: Fonts.names,
+                              fontSize: 44,
+                              height: 1.25,
                             ),
                           ),
                           const SizedBox(height: 6),
@@ -490,8 +490,8 @@ class _WaxSeal extends StatelessWidget {
             child: Text(
               'A&M',
               style: TextStyle(
-                fontFamily: Fonts.script,
-                fontSize: 40,
+                fontFamily: Fonts.names,
+                fontSize: 34,
                 color: Palette.wine,
                 shadows: [
                   Shadow(

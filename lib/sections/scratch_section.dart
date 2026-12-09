@@ -21,10 +21,7 @@ class ScratchSection extends StatelessWidget {
       padding: EdgeInsets.symmetric(vertical: 40, horizontal: 20),
       child: Column(
         children: [
-          SectionHeader(
-            title: 'Scratch to Reveal',
-            kicker: 'A little surprise',
-          ),
+          SectionHeader(title: 'Scratch to Reveal'),
           SizedBox(height: 26),
           Reveal(style: RevealStyle.zoom, child: _ScratchHeart()),
         ],

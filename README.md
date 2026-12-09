@@ -16,7 +16,7 @@ maroon-and-gold theme of the original invitation.
 4. **Scratch to reveal**: a gold foil heart. Scratching it reveals the date
    with a confetti burst.
 5. **Countdown**: rolling digits counting to 24 Dec 2026, 10:00 AM IST.
-6. **Celebrations**: Groom's Reception (23 Dec, 7:00 PM, St. Peter's Hall,
+6. **Celebrations**: Groom's Reception (23 Dec, 5:00 PM, St. Peter's Hall,
    Kadiapattanam) and Wedding (24 Dec, 10:00 AM, St. Antony's Church,
    Chinnavilai). Each has **Get directions** and **Add to calendar** buttons.
 7. **Calendar**: December 2026, with a heart that beats on the wedding day.

@@ -19,10 +19,7 @@ class EventsSection extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 18),
       child: Column(
         children: [
-          const SectionHeader(
-            title: 'Wedding Celebration',
-            kicker: 'The celebration will take place at',
-          ),
+          const SectionHeader(title: 'Wedding Celebration'),
           const SizedBox(height: 30),
           for (final (i, event) in Wedding.events.indexed) ...[
             if (i > 0) const _TimelineJoin(),
