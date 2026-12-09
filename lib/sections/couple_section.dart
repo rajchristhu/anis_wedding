@@ -55,7 +55,7 @@ class CoupleSection extends StatelessWidget {
           ),
           const SizedBox(height: 30),
           const Reveal(child: GoldFlourish(width: 280)),
-          const SizedBox(height: 40),
+          // const SizedBox(height: 40),
           const SectionHeader(title: 'Wedding Invitation'),
           const SizedBox(height: 24),
           const Row(
