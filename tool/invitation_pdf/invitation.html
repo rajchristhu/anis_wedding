@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Anish &amp; Mejo · Wedding Invitation</title>
+<!--
+  Printable version of the wedding website. build_pdf.js renders this page
+  to pdf/Anish_Mejo_Wedding_Invitation.pdf with headless Chromium.
+  Fonts and the artwork come from the Flutter app's assets folder.
+-->
+<style>
+  @font-face { font-family: GreatVibes; src: url(../../assets/fonts/GreatVibes-Regular.ttf); }
+  @font-face { font-family: Cinzel; src: url(../../assets/fonts/Cinzel-400.ttf); }
+  @font-face { font-family: Cinzel; font-weight: 700; src: url(../../assets/fonts/Cinzel-700.ttf); }
+  @font-face { font-family: Cormorant; src: url(../../assets/fonts/CormorantGaramond-400.ttf); }
+  @font-face { font-family: Cormorant; font-weight: 600; src: url(../../assets/fonts/CormorantGaramond-600.ttf); }
+  @font-face { font-family: Cormorant; font-style: italic; src: url(../../assets/fonts/CormorantGaramond-Italic.ttf); }
+
+  @page { size: 420px 840px; margin: 0; }
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  html, body { margin: 0; padding: 0; background: #1C0306; }
+
+  :root {
+    --night: #1C0306; --maroon: #3A0810; --wine: #6B1222; --rose: #C2364F;
+    --blush: #F4B6C2; --gold: #E8C77A; --gold-deep: #B8862F; --champagne: #F8E9C4;
+    --ivory: #FBF1DE;
+  }
+
+  .page {
+    width: 420px; height: 840px; position: relative; overflow: hidden;
+    page-break-after: always; break-after: page;
+    background-color: var(--maroon);
+    background-image: var(--damask),
+      radial-gradient(circle at 50% 35%, var(--wine) 0%, var(--maroon) 55%, var(--night) 100%);
+    color: var(--ivory); font-family: Cormorant, serif; text-align: center;
+  }
+  .page:last-child { page-break-after: auto; break-after: auto; }
+
+  /* Gold double frame with corner ornaments on every page. */
+  .frame { position: absolute; inset: 14px; border: 1.4px solid rgba(232,199,122,.7); z-index: 1; pointer-events: none; }
+  .frame::after { content: ''; position: absolute; inset: 5px; border: 1px solid rgba(232,199,122,.3); }
+  .corner { position: absolute; width: 58px; height: 58px; z-index: 2; }
+  .corner.tl { left: 16px; top: 16px; }
+  .corner.tr { right: 16px; top: 16px; transform: rotate(90deg); }
+  .corner.br { right: 16px; bottom: 16px; transform: rotate(180deg); }
+  .corner.bl { left: 16px; bottom: 16px; transform: rotate(270deg); }
+
+  .petal { position: absolute; z-index: 1; pointer-events: none; }
+  .content { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column;
+             align-items: center; justify-content: center; padding: 44px 36px; }
+
+  .gold {
+    background: linear-gradient(135deg, #B8862F 0%, #F8E9C4 30%, #E8C77A 50%, #9C6B1E 75%, #F3DB9A 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .script { font-family: GreatVibes, cursive; font-weight: 400; line-height: 1.15; }
+  .caps { font-family: Cinzel, serif; letter-spacing: 3px; color: var(--champagne); font-size: 11px; text-transform: uppercase; }
+  .body { font-size: 18px; line-height: 1.45; }
+  .italic { font-style: italic; }
+  .rose { color: var(--rose); }
+  .flourish { width: 230px; height: 42px; display: block; margin: 8px auto; }
+
+  /* Page 1 – cover */
+  .seam { position: absolute; left: 50%; top: 0; bottom: 0; width: 3px; margin-left: -1.5px; z-index: 1;
+          background: linear-gradient(180deg, #B8862F, #F8E9C4, #E8C77A, #9C6B1E, #F3DB9A); }
+  .plaque { position: relative; z-index: 3; width: 340px; padding: 34px 22px 30px; border-radius: 18px;
+            background: rgba(37,4,8,.95); border: 1px solid rgba(232,199,122,.75);
+            box-shadow: 0 10px 18px rgba(0,0,0,.6); }
+  .plaque::after { content: ''; position: absolute; inset: 6px; border-radius: 14px; border: 1px solid rgba(232,199,122,.3); pointer-events: none; }
+  .seal-wrap { width: 180px; height: 180px; margin: 6px auto; display: flex; align-items: center; justify-content: center; border-radius: 50%;
+               background: radial-gradient(circle closest-side, rgba(232,199,122,0) 66%, rgba(232,199,122,.6) 78%, rgba(232,199,122,0) 100%); }
+  .seal { width: 132px; height: 132px; position: relative; }
+  .seal svg { position: absolute; inset: 0; }
+  .seal span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+               font-family: GreatVibes; font-size: 40px; color: var(--wine); text-shadow: 0 1px 0 rgba(255,255,255,.5); }
+
+  /* Page 2 – artwork */
+  .rays { position: absolute; left: 50%; top: 52%; width: 760px; height: 760px; margin: -380px 0 0 -380px; z-index: 0; }
+  .art { position: relative; z-index: 3; padding: 9px; border-radius: 4px;
+         background: linear-gradient(135deg, #B8862F, #F8E9C4 30%, #E8C77A 50%, #9C6B1E 75%, #F3DB9A);
+         box-shadow: 0 12px 18px rgba(0,0,0,.6); }
+  .art-inner { position: relative; padding: 3px; background: var(--night); }
+  .art img { display: block; width: 312px; height: auto; }
+  .art .corner { width: 46px; height: 46px; }
+  .art .corner.tl { left: 4px; top: 4px; } .art .corner.tr { right: 4px; top: 4px; }
+  .art .corner.br { right: 4px; bottom: 4px; } .art .corner.bl { left: 4px; bottom: 4px; }
+
+  /* Page 3 – families */
+  .families { display: flex; align-items: stretch; justify-content: center; width: 100%; margin: 6px 0 4px; }
+  .family { flex: 1; }
+  .family .role { font-family: Cinzel; font-size: 9px; letter-spacing: 2px; color: var(--gold); margin-bottom: 6px; }
+  .family .name { font-weight: 600; font-size: 20px; line-height: 1.25; }
+  .family .place { font-style: italic; font-size: 13px; color: rgba(248,233,196,.8); margin-top: 4px; }
+  .divider { width: 30px; display: flex; flex-direction: column; align-items: center; }
+  .divider .line { flex: 1; width: 1px; background: rgba(232,199,122,.7); }
+
+  /* Page 4 – heart + calendar */
+  .heart { position: relative; width: 250px; height: 225px; margin: 4px auto 0; }
+  .heart svg { position: absolute; inset: 0; }
+  .heart .txt { position: absolute; inset: 0; padding-top: 52px; color: var(--wine);
+                display: flex; flex-direction: column; align-items: center; }
+  .cal { width: 300px; margin-top: 10px; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 4px; }
+  .cal-grid div { height: 30px; display: flex; align-items: center; justify-content: center; font-size: 15px; position: relative; }
+  .cal-grid .dow { font-family: Cinzel; font-size: 9px; letter-spacing: .5px; color: var(--champagne); height: 18px; }
+  .cal-rule { height: 1px; background: var(--gold); margin: 4px 0 6px; }
+  .ring { border: 1.4px solid var(--gold); border-radius: 50%; width: 28px; height: 28px !important; margin: auto; }
+  .day-heart svg { position: absolute; width: 36px; height: 36px; left: 50%; top: 50%; margin: -18px 0 0 -18px; }
+  .day-heart b { position: relative; font-family: Cinzel; font-size: 11px; color: #fff; }
+  .legend { display: flex; justify-content: center; gap: 18px; font-size: 14px; margin-top: 8px; }
+
+  /* Event pages */
+  .card { position: relative; width: 100%; padding: 26px 18px 24px; border-radius: 6px;
+          background: linear-gradient(180deg, rgba(107,18,34,.55), rgba(28,3,6,.6));
+          border: 1px solid rgba(232,199,122,.55); box-shadow: 0 10px 16px rgba(0,0,0,.5); }
+  .card .corner { width: 40px; height: 40px; }
+  .card .corner.tl { left: 4px; top: 4px; } .card .corner.tr { right: 4px; top: 4px; }
+  .card .corner.br { right: 4px; bottom: 4px; } .card .corner.bl { left: 4px; bottom: 4px; }
+  .medal { width: 62px; height: 62px; border-radius: 50%; margin: 0 auto 10px; display: flex; align-items: center; justify-content: center;
+           background: linear-gradient(135deg, #B8862F, #F8E9C4 30%, #E8C77A 50%, #9C6B1E 75%, #F3DB9A); }
+  .badge { display: flex; align-items: center; justify-content: center; margin: 10px 0 14px; }
+  .badge .day { font-size: 54px; line-height: 1; font-family: Cormorant; }
+  .badge .bar { width: 1.2px; height: 46px; background: var(--gold); margin: 0 12px; }
+  .badge .my { text-align: left; font-family: Cinzel; font-size: 13px; letter-spacing: 3px; color: var(--champagne); line-height: 1.6; }
+  .buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 16px; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border-radius: 40px;
+         font-family: Cinzel; font-weight: 700; font-size: 10.5px; letter-spacing: 2px; text-decoration: none;
+         border: 1.2px solid var(--gold); }
+  .btn.solid { color: var(--maroon); background: linear-gradient(135deg, #B8862F, #F8E9C4 30%, #E8C77A 50%, #9C6B1E 75%, #F3DB9A); }
+  .btn.outline { color: var(--gold); }
+  .btn svg { width: 14px; height: 14px; }
+  .join { display: flex; flex-direction: column; align-items: center; margin: 6px 0; }
+  .join .line { width: 1.5px; height: 18px; background: rgba(232,199,122,.6); }
+
+  .credit { font-family: Cinzel; font-size: 8px; letter-spacing: 1.5px; color: rgba(248,233,196,.6); }
+  .credit span { font-family: GreatVibes; font-size: 16px; letter-spacing: 0; color: rgba(232,199,122,.85); }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#B8862F"/><stop offset=".3" stop-color="#F8E9C4"/>
+      <stop offset=".5" stop-color="#E8C77A"/><stop offset=".75" stop-color="#9C6B1E"/>
+      <stop offset="1" stop-color="#F3DB9A"/>
+    </linearGradient>
+    <!-- Corner ornament (port of the app's _CornerPainter, 100×100). -->
+    <symbol id="corner" viewBox="0 0 100 100">
+      <g fill="none" stroke="url(#g)" stroke-width="2.6" stroke-linecap="round">
+        <path d="M6 95 L6 20 Q6 6 20 6 L95 6"/>
+        <path d="M14 70 C14 30 30 14 70 14"/>
+        <path d="M22 45 C22 22 45 22 36 36 C30 42 26 30 32 30"/>
+      </g>
+      <g fill="url(#g)"><circle cx="6" cy="6" r="5"/><circle cx="70" cy="14" r="3"/><circle cx="14" cy="70" r="3"/></g>
+    </symbol>
+    <!-- Half of the gold flourish; mirrored for the left side. -->
+    <symbol id="flourish" viewBox="0 0 260 47">
+      <g id="half">
+        <path d="M143 23.5 C166 -2 198 47 223.6 23.5 C236 9 247 19 257.4 23.5" fill="none" stroke="url(#g)" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M182 26 Q192 4 205.4 18" fill="none" stroke="url(#g)" stroke-width="1.6" stroke-linecap="round"/>
+        <circle cx="205.4" cy="18" r="2.3" fill="url(#g)"/>
+        <circle cx="258.7" cy="23.5" r="2.8" fill="url(#g)"/>
+        <path d="M161 23.5 Q173 2 184.5 7 Q173 21 161 23.5Z" fill="url(#g)"/>
+        <path d="M210.6 23.5 Q222 2 234 7 Q222 21 210.6 23.5Z" fill="url(#g)"/>
+      </g>
+      <use href="#half" transform="translate(260 0) scale(-1 1)"/>
+      <g>
+        <circle cx="139.4" cy="23.5" r="9.4" fill="#C2364F"/><circle cx="134.7" cy="31.6" r="9.4" fill="#6B1222"/>
+        <circle cx="125.3" cy="31.6" r="9.4" fill="#C2364F"/><circle cx="120.6" cy="23.5" r="9.4" fill="#6B1222"/>
+        <circle cx="125.3" cy="15.4" r="9.4" fill="#C2364F"/><circle cx="134.7" cy="15.4" r="9.4" fill="#6B1222"/>
+        <circle cx="130" cy="23.5" r="10.3" fill="#6B1222"/><circle cx="130" cy="23.5" r="6.1" fill="#C2364F"/>
+        <circle cx="130" cy="23.5" r="19.7" fill="none" stroke="url(#g)" stroke-width="1.2"/>
+      </g>
+    </symbol>
+    <symbol id="petal" viewBox="-1 -1 2 2">
+      <path d="M0 -1 C0.9 -0.6 0.7 0.7 0 1 C-0.7 0.7 -0.9 -0.6 0 -1Z"/>
+    </symbol>
+    <symbol id="heartIcon" viewBox="0 0 24 24">
+      <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+    </symbol>
+  </defs>
+</svg>
+
+<!-- 1. Cover -->
+<section class="page" data-petals="8">
+  <div class="seam"></div>
+  <div class="content">
+    <div class="plaque">
+      <div class="caps" style="font-size:11px">Together with their families</div>
+      <div class="script gold" style="font-size:54px;margin-top:12px">Anish &amp; Mejo</div>
+      <div class="caps" style="font-size:15px;letter-spacing:5px;margin-top:4px">24 · 12 · 2026</div>
+      <div class="seal-wrap"><div class="seal"><svg viewBox="0 0 132 132" id="sealSvg"></svg><span>A&amp;M</span></div></div>
+      <div class="caps" style="font-size:10.5px;margin-bottom:6px">You are cordially invited</div>
+      <div class="body italic" style="font-size:16px;color:var(--champagne)">to celebrate our wedding</div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. Save the date artwork -->
+<section class="page" data-petals="10">
+  <svg class="rays" viewBox="0 0 760 760" id="raysSvg"></svg>
+  <div class="content">
+    <div class="caps" style="letter-spacing:4px;margin-bottom:22px">Welcome to our wedding</div>
+    <div class="art"><div class="art-inner">
+      <img src="save_the_date.jpg" alt="Save the date: Anish and Mejo, 24th December 2026">
+      <svg class="corner tl"><use href="#corner"/></svg><svg class="corner tr"><use href="#corner"/></svg>
+      <svg class="corner br"><use href="#corner"/></svg><svg class="corner bl"><use href="#corner"/></svg>
+    </div></div>
+  </div>
+</section>
+
+<!-- 3. Families and names -->
+<section class="page" data-petals="8">
+  <div class="content" style="justify-content:flex-start;padding-top:52px">
+    <div class="gold" style="font-family:Cinzel;font-size:38px;letter-spacing:6px;line-height:1">ANISH</div>
+    <div class="script rose" style="font-size:34px;line-height:1">&amp;</div>
+    <div class="gold" style="font-family:Cinzel;font-size:38px;letter-spacing:6px;line-height:1">MEJO</div>
+    <svg class="flourish"><use href="#flourish"/></svg>
+    <div class="caps" style="margin-top:8px">With the blessings of</div>
+    <div class="script gold" style="font-size:40px">Wedding</div>
+    <svg class="flourish" style="width:180px;height:33px;margin-top:0"><use href="#flourish"/></svg>
+    <div class="families">
+      <div class="family">
+        <div class="role">GROOM'S PARENTS</div>
+        <div style="font-size:15px">Mr. &amp; Mrs.</div>
+        <div class="name">Thomas</div><div class="name">Sahaya Sumathi</div>
+        <div class="place">Kadiapattanam,<br>Kanyakumari, India</div>
+      </div>
+      <div class="divider"><div class="line"></div><svg width="16" height="16" fill="#C2364F"><use href="#heartIcon"/></svg><div class="line"></div></div>
+      <div class="family">
+        <div class="role">BRIDE'S PARENTS</div>
+        <div style="font-size:15px">Mr. &amp; Mrs.</div>
+        <div class="name">Johnson</div><div class="name">George Mary</div>
+        <div class="place">Chinnavilai,<br>Kanyakumari, India</div>
+      </div>
+    </div>
+    <div class="caps" style="font-size:13px;line-height:1.7;margin-top:18px">We joyfully announce<br>the wedding of our children</div>
+    <div class="script gold" style="font-size:46px;margin-top:8px">Anish Nishan Vins</div>
+    <div class="script rose" style="font-size:38px;line-height:1">&amp;</div>
+    <div class="script gold" style="font-size:46px">Pishalin Mejo</div>
+  </div>
+</section>
+
+<!-- 4. Save the date heart + calendar -->
+<section class="page" data-petals="8">
+  <div class="content" style="justify-content:flex-start;padding-top:50px">
+    <div class="caps">A little surprise</div>
+    <div class="script gold" style="font-size:44px">Save the Date</div>
+    <svg class="flourish" style="margin-top:0"><use href="#flourish"/></svg>
+    <div class="heart">
+      <svg viewBox="0 0 300 270">
+        <defs><radialGradient id="cream"><stop offset="0" stop-color="#FFF8EA"/><stop offset=".6" stop-color="#F6E2C0"/><stop offset="1" stop-color="#E9C9A0"/></radialGradient></defs>
+        <path id="heartPath" fill="url(#cream)" stroke="url(#g)" stroke-width="4"/>
+      </svg>
+      <div class="txt">
+        <div class="caps" style="color:var(--wine);font-size:10px">Save the date</div>
+        <div class="script" style="font-size:26px;line-height:1.1">Thursday</div>
+        <div style="font-family:Cinzel;font-weight:700;font-size:48px;line-height:1;color:var(--rose)">24</div>
+        <div class="caps" style="color:var(--wine);font-size:12px">December 2026</div>
+        <div style="font-size:15px;margin-top:2px">10:00 AM</div>
+      </div>
+    </div>
+    <div class="cal">
+      <div class="body" style="font-size:24px;font-weight:600">December 2026</div>
+      <div class="cal-grid" id="calHead"></div>
+      <div class="cal-rule"></div>
+      <div class="cal-grid" id="calDays"></div>
+      <div class="legend">
+        <span><span class="ring" style="display:inline-block;width:12px !important;height:12px !important;vertical-align:-1px"></span> 23 · Reception</span>
+        <span><svg width="13" height="13" fill="#C2364F" style="vertical-align:-1px"><use href="#heartIcon"/></svg> 24 · Wedding</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 & 6. Events (filled in by the script below) -->
+<section class="page event" data-event="reception" data-petals="6"></section>
+<section class="page event" data-event="wedding" data-petals="6"></section>
+
+<!-- 7. RSVP and closing -->
+<section class="page" data-petals="10">
+  <div class="content">
+    <div class="caps">Kindly respond</div>
+    <div class="script gold" style="font-size:44px">RSVP</div>
+    <svg class="flourish" style="margin-top:0"><use href="#flourish"/></svg>
+    <div class="body" style="max-width:300px">Please let us know if you can join us. Tap below to send your reply and blessings on WhatsApp.</div>
+    <div class="buttons" id="rsvpButtons"></div>
+    <svg class="flourish" style="margin-top:34px;width:270px;height:49px"><use href="#flourish"/></svg>
+    <div class="body italic" style="font-size:23px;margin-top:16px;max-width:320px">Your presence would be the greatest gift we could receive!</div>
+    <div class="caps" style="margin-top:22px">With love</div>
+    <div class="script gold" style="font-size:60px">Anish &amp; Mejo</div>
+    <div class="caps" style="color:var(--gold);margin-top:22px">#AnishWedsMejo</div>
+    <div class="credit" style="margin-top:46px">DEVELOPED BY&nbsp; <span>Maria Christhu Rajan</span></div>
+  </div>
+</section>
+
+<script>
+  // ---- Wedding facts (same as lib/data/wedding_details.dart) ----
+  const W = {
+    groom: 'Anish Nishan Vins', bride: 'Pishalin Mejo',
+    events: {
+      reception: {
+        part: 1, title: "Groom's Reception", subtitle: 'An evening of love, music & feasting',
+        time: '7:00 PM', weekday: 'WEDNESDAY', day: 23,
+        venue: "ST. PETER'S HALL", address: 'Kadiapattanam, Kanyakumari, India',
+        maps: "St. Peter's Hall, Kadiapattanam, Kanyakumari",
+        start: '20261223T133000Z', end: '20261223T163000Z', icon: 'glass',
+      },
+      wedding: {
+        part: 2, title: 'Wedding Celebration', subtitle: 'Holy Matrimony',
+        time: '10:00 AM', weekday: 'THURSDAY', day: 24,
+        venue: "ST. ANTONY'S CHURCH", address: 'Chinnavilai, Kanyakumari, India',
+        maps: "St. Antony's Church, Chinnavilai, Kanyakumari",
+        start: '20261224T043000Z', end: '20261224T073000Z', icon: 'church',
+      },
+    },
+  };
+  const siteUrl = new URLSearchParams(location.search).get('site') || '';
+
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const icons = {
+    pin: '<path d="M2 11l19-9-9 19-2-8-8-2z" fill="currentColor"/>',
+    cal: '<path d="M7 2v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2V2h-2v2H9V2H7zm-2 8h14v10H5V10zm5.6 8.2l-3.5-3.5 1.4-1.4 2.1 2.1 4.6-4.6 1.4 1.4-6 6z" fill="currentColor"/>',
+    chat: '<path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z" fill="currentColor"/>',
+    web: '<path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm6.9 6h-3a15 15 0 0 0-1.3-3.9A8 8 0 0 1 18.9 8zM12 4c.8 1.2 1.5 2.5 1.9 4h-3.8c.4-1.5 1.1-2.8 1.9-4zM4.3 14a8 8 0 0 1 0-4h3.4a16 16 0 0 0 0 4H4.3zm.8 2h3a15 15 0 0 0 1.3 3.9A8 8 0 0 1 5.1 16zm3-8h-3a8 8 0 0 1 4.3-3.9C8.8 5.3 8.4 6.6 8.1 8zM12 20c-.8-1.2-1.5-2.5-1.9-4h3.8c-.4 1.5-1.1 2.8-1.9 4zm2.3-6H9.7a14 14 0 0 1 0-4h4.6a14 14 0 0 1 0 4zm.3 5.9c.6-1.2 1-2.5 1.3-3.9h3a8 8 0 0 1-4.3 3.9zM16.3 14a16 16 0 0 0 0-4h3.4a8 8 0 0 1 0 4h-3.4z" fill="currentColor"/>',
+    church: '<path d="M11 2h2v3h3v2h-3v2.2l6 3.6V22h-6v-4a1 1 0 0 0-2 0v4H5v-9.2l6-3.6V7H8V5h3V2z" fill="#3A0810"/>',
+    glass: '<path d="M7 2h10l-1 7a4 4 0 0 1-3 3.9V20h3v2H8v-2h3v-7.1A4 4 0 0 1 8 9L7 2z" fill="#3A0810"/>',
+  };
+  const btn = (cls, href, icon, label) =>
+    `<a class="btn ${cls}" href="${href}"><svg viewBox="0 0 24 24">${icons[icon]}</svg>${label}</a>`;
+
+  // ---- Seeded random, so the PDF is the same every time ----
+  let seed = 24122026;
+  const rand = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+
+  // Damask background pattern (same motif as the app).
+  (() => {
+    const t = 90; let m = '';
+    for (const [ox, oy] of [[45, 0], [0, 45], [90, 45], [45, 90]]) {
+      for (let i = 0; i < 4; i++) {
+        const a = i * Math.PI / 2;
+        m += `<circle cx="${ox + Math.cos(a) * 11}" cy="${oy + Math.sin(a) * 11}" r="9"/>`;
+      }
+      m += `<path d="M${ox} ${oy - 26}L${ox + 8} ${oy}L${ox} ${oy + 26}L${ox - 8} ${oy}Z"/>`;
+    }
+    const svg = `<svg xmlns="${svgNS}" width="${t}" height="${t}"><g fill="none" stroke="rgba(232,199,122,0.07)" stroke-width="1">${m}</g>` +
+      `<g fill="rgba(232,199,122,0.08)"><circle cx="0" cy="0" r="2"/><circle cx="90" cy="0" r="2"/><circle cx="45" cy="45" r="2"/><circle cx="0" cy="90" r="2"/><circle cx="90" cy="90" r="2"/></g></svg>`;
+    document.documentElement.style.setProperty('--damask', `url("data:image/svg+xml;utf8,${encodeURIComponent(svg)}")`);
+  })();
+
+  // Wax seal outline.
+  (() => {
+    let d = '';
+    for (let i = 0; i <= 120; i++) {
+      const a = i / 120 * Math.PI * 2;
+      const r = 66 * (0.93 + 0.05 * Math.sin(a * 14) + 0.02 * Math.sin(a * 5));
+      d += (i ? 'L' : 'M') + (66 + Math.cos(a) * r).toFixed(2) + ' ' + (66 + Math.sin(a) * r).toFixed(2);
+    }
+    let beads = '';
+    for (let i = 0; i < 24; i++) {
+      const a = i / 24 * Math.PI * 2;
+      beads += `<circle cx="${66 + Math.cos(a) * 52.8}" cy="${66 + Math.sin(a) * 52.8}" r="1.6" fill="#8A5E1A"/>`;
+    }
+    document.getElementById('sealSvg').innerHTML =
+      `<defs><radialGradient id="wax" cx=".35" cy=".35" r=".9"><stop offset="0" stop-color="#FFF3CF"/><stop offset=".35" stop-color="#E8C77A"/><stop offset=".75" stop-color="#B8862F"/><stop offset="1" stop-color="#7A5216"/></radialGradient>` +
+      `<linearGradient id="ring" x1="1" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FFF3CF"/><stop offset="1" stop-color="#7A5216"/></linearGradient></defs>` +
+      `<path d="${d}Z" fill="url(#wax)"/><circle cx="66" cy="66" r="47.5" fill="none" stroke="url(#ring)" stroke-width="2"/>` +
+      `<circle cx="66" cy="66" r="43.6" fill="none" stroke="url(#ring)" stroke-width=".8"/>${beads}`;
+  })();
+
+  // Light rays behind the artwork.
+  (() => {
+    const c = 380, r = 380; let s = `<defs><radialGradient id="ray" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="rgba(232,199,122,.3)"/><stop offset=".5" stop-color="rgba(232,199,122,.09)"/><stop offset="1" stop-color="rgba(232,199,122,0)"/></radialGradient></defs>`;
+    for (let i = 0; i < 12; i++) {
+      const a = i * Math.PI / 6 + 0.2, w = i % 2 ? 0.05 : 0.13;
+      s += `<path fill="url(#ray)" d="M${c} ${c}L${c + Math.cos(a - w) * r} ${c + Math.sin(a - w) * r}L${c + Math.cos(a + w) * r} ${c + Math.sin(a + w) * r}Z"/>`;
+    }
+    document.getElementById('raysSvg').innerHTML = s;
+  })();
+
+  // Heart (same curve as the scratch card).
+  (() => {
+    const w = 300, h = 270;
+    const p = (x, y) => `${(x * w).toFixed(1)} ${(y * h).toFixed(1)}`;
+    document.getElementById('heartPath').setAttribute('d',
+      `M${p(.5, .28)} C${p(.5, .12)} ${p(.32, 0)} ${p(.2, .02)} C${p(.02, .06)} ${p(-.02, .3)} ${p(.04, .45)} ` +
+      `C${p(.12, .66)} ${p(.36, .8)} ${p(.5, 1)} C${p(.64, .8)} ${p(.88, .66)} ${p(.96, .45)} ` +
+      `C${p(1.02, .3)} ${p(.98, .06)} ${p(.8, .02)} C${p(.68, 0)} ${p(.5, .12)} ${p(.5, .28)}Z`);
+    document.querySelector('.heart svg').setAttribute('viewBox', '-8 -6 316 282');
+  })();
+
+  // December 2026 calendar.
+  (() => {
+    document.getElementById('calHead').innerHTML =
+      ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map(d => `<div class="dow">${d}</div>`).join('');
+    const lead = (new Date(2026, 11, 1).getDay() + 6) % 7;
+    let html = '<div></div>'.repeat(lead);
+    for (let d = 1; d <= 31; d++) {
+      if (d === 24) html += `<div class="day-heart"><svg fill="#C2364F"><use href="#heartIcon"/></svg><b>24</b></div>`;
+      else if (d === 23) html += `<div><span class="ring" style="display:flex;align-items:center;justify-content:center">23</span></div>`;
+      else html += `<div>${d}</div>`;
+    }
+    document.getElementById('calDays').innerHTML = html;
+  })();
+
+  // Event pages.
+  document.querySelectorAll('.event').forEach(page => {
+    const e = W.events[page.dataset.event];
+    const maps = 'https://www.google.com/maps/search/?' + new URLSearchParams({ api: '1', query: e.maps });
+    const cal = 'https://calendar.google.com/calendar/render?' + new URLSearchParams({
+      action: 'TEMPLATE', text: `${e.title} · Anish & Mejo`, dates: `${e.start}/${e.end}`,
+      details: `You are warmly invited to celebrate with ${W.groom} & ${W.bride}.`,
+      location: `${e.venue}, ${e.address}`,
+    });
+    page.innerHTML = `
+      <div class="content">
+        <div class="caps">The celebration will take place at</div>
+        <div class="script gold" style="font-size:42px">${e.part === 1 ? 'The Reception' : 'The Wedding'}</div>
+        <svg class="flourish" style="margin:0 auto 18px"><use href="#flourish"/></svg>
+        <div class="card">
+          <svg class="corner tl"><use href="#corner"/></svg><svg class="corner tr"><use href="#corner"/></svg>
+          <svg class="corner br"><use href="#corner"/></svg><svg class="corner bl"><use href="#corner"/></svg>
+          <div class="medal"><svg width="30" height="30" viewBox="0 0 24 24">${icons[e.icon]}</svg></div>
+          <div class="caps" style="color:var(--gold);font-size:10px">Part ${e.part}</div>
+          <div class="script" style="font-size:40px;color:var(--ivory)">${e.title}</div>
+          <div class="body italic" style="font-size:17px;color:var(--champagne)">${e.subtitle.replace('&', '&amp;')}</div>
+          <div class="caps" style="font-size:13px;margin-top:16px">${e.time} &nbsp;·&nbsp; ${e.weekday}</div>
+          <div class="badge">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="#E8C77A"><path d="M12 2c1 3 4 4 7 3-1 3 0 6 3 7-3 1-4 4-3 7-3-1-6 0-7 3-1-3-4-4-7-3 1-3 0-6-3-7 3-1 4-4 3-7 3 1 6 0 7-3z"/></svg>
+            <div class="badge-num gold day" style="margin-left:10px">${e.day}</div>
+            <div class="bar"></div>
+            <div class="my">DECEMBER<br>2026</div>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="#E8C77A" style="margin-left:10px"><path d="M12 2c1 3 4 4 7 3-1 3 0 6 3 7-3 1-4 4-3 7-3-1-6 0-7 3-1-3-4-4-7-3 1-3 0-6-3-7 3-1 4-4 3-7 3 1 6 0 7-3z"/></svg>
+          </div>
+          <div style="font-family:Cinzel;font-weight:700;font-size:16px;letter-spacing:3px;color:var(--gold)">${e.venue}</div>
+          <div class="body" style="font-size:17px">${e.address}</div>
+          <div class="buttons">
+            ${btn('solid', maps, 'pin', 'Get directions')}
+            ${btn('outline', cal, 'cal', 'Add to calendar')}
+          </div>
+        </div>
+        <div class="join"><div class="line"></div><svg width="16" height="16" fill="#C2364F"><use href="#heartIcon"/></svg><div class="line"></div></div>
+        <div class="body italic" style="font-size:16px;color:var(--champagne)">${e.part === 1 ? 'followed by the wedding on Thursday, 24 December' : 'with love and blessings from both families'}</div>
+      </div>`;
+  });
+
+  // RSVP buttons.
+  (() => {
+    const text = 'Dear Anish & Mejo,\n\nI joyfully accept your wedding invitation and will be there to celebrate with you on 24 December 2026!\n\nWith love,\n';
+    let html = btn('solid', 'https://wa.me/?' + new URLSearchParams({ text }), 'chat', 'RSVP on WhatsApp');
+    if (siteUrl) html += btn('outline', siteUrl, 'web', 'Open the website');
+    document.getElementById('rsvpButtons').innerHTML = html;
+  })();
+
+  // Frame, corners and a few scattered petals on every page.
+  document.querySelectorAll('.page').forEach(page => {
+    page.insertAdjacentHTML('afterbegin',
+      '<div class="frame"></div>' +
+      ['tl', 'tr', 'br', 'bl'].map(c => `<svg class="corner ${c}"><use href="#corner"/></svg>`).join(''));
+    const colors = ['#C2364F', '#E88A9C', '#9E1B32', '#F4B6C2'];
+    const n = +page.dataset.petals || 0;
+    for (let i = 0; i < n; i++) {
+      // Keep petals near the edges so they never cover the text.
+      const side = rand() < 0.5;
+      const x = side ? 18 + rand() * 50 : 352 - rand() * 50;
+      const y = 30 + rand() * 780;
+      const s = 9 + rand() * 9;
+      page.insertAdjacentHTML('beforeend',
+        `<svg class="petal" style="left:${x}px;top:${y}px;width:${s}px;height:${s * 1.6}px;transform:rotate(${rand() * 360}deg);opacity:.75" fill="${colors[Math.floor(rand() * 4)]}"><use href="#petal"/></svg>`);
+    }
+  });
+  // Gold text: draw each .gold element as SVG text with a gradient fill.
+  // (CSS background-clip:text leaves hairline box edges in some PDF viewers.)
+  document.fonts.ready.then(() => {
+    document.querySelectorAll('.gold').forEach((el, i) => {
+      const cs = getComputedStyle(el);
+      const w = el.offsetWidth, h = el.offsetHeight;
+      const probe = document.createElement('span');
+      probe.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline';
+      el.appendChild(probe);
+      const baseline = probe.offsetTop - el.offsetTop + (el.offsetParent === probe.offsetParent ? 0 : 0);
+      probe.remove();
+      const text = el.textContent;
+      const svg = document.createElementNS(svgNS, 'svg');
+      svg.setAttribute('width', w); svg.setAttribute('height', h);
+      svg.setAttribute('style', `display:block;overflow:visible;margin:${cs.marginTop} auto ${cs.marginBottom}`);
+      const t = document.createElementNS(svgNS, 'text');
+      t.setAttribute('x', w / 2); t.setAttribute('y', baseline);
+      t.setAttribute('text-anchor', 'middle'); t.setAttribute('fill', 'url(#g)');
+      t.setAttribute('style', `font-family:${cs.fontFamily};font-size:${cs.fontSize};font-weight:${cs.fontWeight};letter-spacing:${cs.letterSpacing}`);
+      t.textContent = text;
+      svg.appendChild(t);
+      // Keep inline layout for the date badge number.
+      if (cs.display !== 'block') svg.style.display = 'inline-block';
+      if (el.classList.contains('day')) svg.style.margin = cs.marginLeft === '0px' ? '0' : `0 0 0 ${cs.marginLeft}`;
+      el.replaceWith(svg);
+    });
+    document.body.dataset.ready = '1';
+  });
+</script>
+</body>
+</html>

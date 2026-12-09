@@ -82,6 +82,23 @@ firebase init hosting:github
 It creates the `FIREBASE_SERVICE_ACCOUNT` secret in this repository. When it
 asks whether to overwrite any files, answer **No**.
 
+## PDF invitation
+
+`pdf/Anish_Mejo_Wedding_Invitation.pdf` is a 7-page version of the website
+for guests who prefer a file they can open from WhatsApp. It is sized for
+phone screens, and its buttons work: Get directions, Add to calendar and
+RSVP on WhatsApp.
+
+To rebuild it after changing `tool/invitation_pdf/invitation.html` (needs
+Node.js and Playwright):
+
+```bash
+node tool/invitation_pdf/build_pdf.js https://your-site.web.app
+```
+
+The website address is optional; when given, an "Open the website" button
+is added to the RSVP page.
+
 ## Notes
 
 - **Wishes and RSVPs are stored only in each guest's own browser.** To
