@@ -27,7 +27,7 @@
         ]
       },
       {
-        "source": "**/*.@(js|wasm|mjs|json|ttf|otf|webp|jpg|png|mp3|symbols)",
+        "source": "**/*.@(ttf|otf|webp|jpg|png|mp3)",
         "headers": [
           {
             "key": "Cache-Control",
@@ -36,7 +36,7 @@
         ]
       },
       {
-        "source": "@(index.html|flutter_bootstrap.js|flutter_service_worker.js|main.dart.js|version.json|manifest.json)",
+        "source": "**/*.@(html|js|mjs|wasm|json|symbols)",
         "headers": [
           {
             "key": "Cache-Control",

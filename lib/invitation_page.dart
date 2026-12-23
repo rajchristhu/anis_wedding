@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:js_interop';
+import 'dart:js_interop_unsafe';
 
 import 'package:material_ui/material_ui.dart';
 
@@ -39,17 +41,39 @@ class _InvitationPageState extends State<InvitationPage> {
   // frame only has to draw the intro itself.
   bool _pageShown = true;
 
+  //
+  // That first full draw is heavy (about half a second on a mid-range
+  // phone), so the HTML loading screen stays up until it is done: guests
+  // then meet doors that respond at once instead of a frozen screen.
   Future<void> _primeThenHidePage() async {
-    await precacheImage(
-      const ResizeImage(
-        AssetImage('assets/images/save_the_date.webp'),
-        width: 1100,
-      ),
-      context,
-    );
-    await Future<void>.delayed(const Duration(milliseconds: 400));
-    if (mounted && !_opened.value) {
-      setState(() => _pageShown = false);
+    try {
+      await precacheImage(
+        const ResizeImage(
+          AssetImage('assets/images/save_the_date.webp'),
+          width: 1100,
+        ),
+        context,
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 400));
+      if (mounted && !_opened.value) {
+        setState(() => _pageShown = false);
+        // Let the lighter, intro-only frame reach the screen first.
+        await WidgetsBinding.instance.endOfFrame;
+        await WidgetsBinding.instance.endOfFrame;
+      }
+    } finally {
+      _hideLoadingScreen();
+    }
+  }
+
+  /// Fades out the HTML loading screen (see web/index.html).
+  static void _hideLoadingScreen() {
+    try {
+      if (globalContext.has('weddingReady')) {
+        globalContext.callMethod<JSAny?>('weddingReady'.toJS);
+      }
+    } on Object catch (e) {
+      debugPrint('Loading screen not hidden: $e');
     }
   }
 

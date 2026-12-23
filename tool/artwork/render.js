@@ -32,7 +32,7 @@ import sys
 from PIL import Image
 card, icon, mask, root = sys.argv[1:5]
 c = Image.open(card).convert('RGB')
-c.save(root + '/assets/images/save_the_date.webp', quality=88, method=6)
+c.save(root + '/assets/images/save_the_date.webp', quality=82, method=6)
 c.save(root + '/tool/invitation_pdf/save_the_date.jpg', quality=86)
 c.resize((600, round(600 * c.height / c.width)), Image.LANCZOS).save(root + '/web/og-image.jpg', quality=85)
 i = Image.open(icon).convert('RGB')
