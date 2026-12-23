@@ -96,7 +96,7 @@ class _HeroSectionState extends State<HeroSection>
           const SizedBox(height: 34),
           SizedBox(
             width: width + 60,
-            height: width * 1.5 + 60,
+            height: width * 1.25 + 60,
             child: Stack(
               alignment: Alignment.center,
               children: [

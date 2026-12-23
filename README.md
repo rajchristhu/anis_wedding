@@ -8,8 +8,7 @@ red-and-gold theme of the printed invitation card.
 1. **Royal doors & wax seal**: guests tap the gold "V&S" seal. It breaks,
    the doors swing open in 3D, and velvet curtains part. The background
    music starts at the same moment.
-2. **Save the date**: a red-and-gold card with a marigold toran, in a
-   glowing gold frame, with
+2. **Save the date**: the couple's illustration in a glowing gold frame, with
    rotating light rays, a shine that passes over it, and a 3D tilt that
    follows the mouse.
 3. **Families & names**: both families and the line from the printed card;
@@ -116,8 +115,8 @@ is added to the RSVP page.
   to start at 0:17 and re-encoded at 128 kbps. It fades in when the seal is
   tapped and loops from that point. To change the song, replace the file and
   keep the same name.
-- The save-the-date card, app icons and link-preview image are drawn by
-  `tool/artwork/artwork.html`. After editing it, run
-  `node tool/artwork/render.js`.
+- The save-the-date picture comes from `tool/artwork/couple_photo.webp`;
+  the V&S app icons are drawn by `tool/artwork/artwork.html`. After
+  changing either, run `node tool/artwork/render.js`.
 - Fonts (Great Vibes, Parisienne, Cinzel, Cormorant Garamond) are bundled
   under the SIL Open Font License.

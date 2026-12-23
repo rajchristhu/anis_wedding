@@ -1,5 +1,6 @@
-// Renders artwork.html into the site's images: the save-the-date card, the
-// link-preview image, the app icons and the favicon.
+// Builds the site's images: the save-the-date picture (from couple_photo.webp)
+// with its PDF and link-preview copies, and the V&S app icons and favicon
+// drawn by artwork.html.
 //
 // Usage (from the repository root): node tool/artwork/render.js
 // Needs Playwright with Chromium, and python3 with Pillow for WebP/JPEG.
@@ -19,10 +20,9 @@ const tmp = require('os').tmpdir();
     await page.locator('#art').screenshot({ path: file });
     await page.close();
   }
-  const card = path.join(tmp, 'card.png');
+  const card = path.join(__dirname, 'couple_photo.webp');
   const icon = path.join(tmp, 'icon.png');
   const mask = path.join(tmp, 'maskable.png');
-  await shot('card', 1073, 1600, card);
   await shot('icon', 512, 512, icon);
   await shot('maskable', 512, 512, mask);
   await browser.close();
@@ -34,7 +34,7 @@ card, icon, mask, root = sys.argv[1:5]
 c = Image.open(card).convert('RGB')
 c.save(root + '/assets/images/save_the_date.webp', quality=88, method=6)
 c.save(root + '/tool/invitation_pdf/save_the_date.jpg', quality=86)
-c.resize((600, 894), Image.LANCZOS).save(root + '/web/og-image.jpg', quality=85)
+c.resize((600, round(600 * c.height / c.width)), Image.LANCZOS).save(root + '/web/og-image.jpg', quality=85)
 i = Image.open(icon).convert('RGB')
 i.save(root + '/web/icons/Icon-512.png', optimize=True)
 i.resize((192, 192), Image.LANCZOS).save(root + '/web/icons/Icon-192.png', optimize=True)
