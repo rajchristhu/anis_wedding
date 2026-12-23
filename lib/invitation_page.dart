@@ -66,6 +66,11 @@ class _InvitationPageState extends State<InvitationPage> {
     if (!_precached) {
       _precached = true;
       unawaited(_primeThenHidePage());
+      // Play straight away where the browser allows it; elsewhere the
+      // first tap starts it.
+      if (Music.canAutoplay) {
+        unawaited(_music.autoStart());
+      }
     }
   }
 
@@ -82,37 +87,43 @@ class _InvitationPageState extends State<InvitationPage> {
     final padding = MediaQuery.paddingOf(context);
     return Scaffold(
       backgroundColor: Palette.night,
-      body: Stack(
-        children: [
-          const Positioned.fill(child: DamaskBackground()),
-          // The page behind the intro stays frozen (no tickers) until the
-          // curtains start to part, so the opening animation runs smoothly.
-          Positioned.fill(
-            child: ValueListenableBuilder<bool>(
-              valueListenable: _opened,
-              builder: (context, opened, child) => Offstage(
-                offstage: !_pageShown,
-                child: TickerMode(enabled: opened, child: child!),
-              ),
-              child: RepaintBoundary(
-                child: Scrollbar(
-                  controller: _scroll,
-                  child: SingleChildScrollView(
+      // The first tap anywhere starts the music if the browser blocked it
+      // on load (unless the guest has muted it).
+      body: Listener(
+        behavior: HitTestBehavior.translucent,
+        onPointerUp: (_) => unawaited(_music.autoStart()),
+        child: Stack(
+          children: [
+            const Positioned.fill(child: DamaskBackground()),
+            // The page behind the intro stays frozen (no tickers) until the
+            // curtains start to part, so the opening animation runs smoothly.
+            Positioned.fill(
+              child: ValueListenableBuilder<bool>(
+                valueListenable: _opened,
+                builder: (context, opened, child) => Offstage(
+                  offstage: !_pageShown,
+                  child: TickerMode(enabled: opened, child: child!),
+                ),
+                child: RepaintBoundary(
+                  child: Scrollbar(
                     controller: _scroll,
-                    child: Center(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 580),
-                        child: Column(
-                          children: [
-                            LiveSection(child: HeroSection(opened: _opened)),
-                            const LiveSection(child: CoupleSection()),
-                            const LiveSection(child: ScratchSection()),
-                            const LiveSection(child: CountdownSection()),
-                            const LiveSection(child: EventsSection()),
-                            const LiveSection(child: CalendarSection()),
-                            const LiveSection(child: GuestbookSection()),
-                            const LiveSection(child: FooterSection()),
-                          ],
+                    child: SingleChildScrollView(
+                      controller: _scroll,
+                      child: Center(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 580),
+                          child: Column(
+                            children: [
+                              LiveSection(child: HeroSection(opened: _opened)),
+                              const LiveSection(child: CoupleSection()),
+                              const LiveSection(child: ScratchSection()),
+                              const LiveSection(child: CountdownSection()),
+                              const LiveSection(child: EventsSection()),
+                              const LiveSection(child: CalendarSection()),
+                              const LiveSection(child: GuestbookSection()),
+                              const LiveSection(child: FooterSection()),
+                            ],
+                          ),
                         ),
                       ),
                     ),
@@ -120,39 +131,39 @@ class _InvitationPageState extends State<InvitationPage> {
                 ),
               ),
             ),
-          ),
-          Positioned.fill(
-            child: ValueListenableBuilder<bool>(
-              valueListenable: _opened,
-              builder: (context, opened, child) =>
-                  opened ? child! : const SizedBox.shrink(),
-              child: const PetalRain(),
+            Positioned.fill(
+              child: ValueListenableBuilder<bool>(
+                valueListenable: _opened,
+                builder: (context, opened, child) =>
+                    opened ? child! : const SizedBox.shrink(),
+                child: const PetalRain(),
+              ),
             ),
-          ),
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            child: _ScrollProgress(controller: _scroll),
-          ),
-          if (_introGone)
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: _ScrollProgress(controller: _scroll),
+            ),
+            if (!_introGone)
+              Positioned.fill(
+                child: EnvelopeIntro(
+                  onOpening: () => unawaited(_music.autoStart()),
+                  onRevealing: _showPage,
+                  onOpened: () {
+                    _showPage();
+                    setState(() => _introGone = true);
+                  },
+                ),
+              ),
+            // Shown from the first moment so guests can mute at any time.
             Positioned(
               right: 18,
               bottom: 18 + padding.bottom,
               child: MusicButton(music: _music),
             ),
-          if (!_introGone)
-            Positioned.fill(
-              child: EnvelopeIntro(
-                onOpening: () => unawaited(_music.play()),
-                onRevealing: _showPage,
-                onOpened: () {
-                  _showPage();
-                  setState(() => _introGone = true);
-                },
-              ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }
