@@ -84,7 +84,7 @@ class _Particle {
   final bool sparkle;
 
   static List<_Particle> generate(int count) {
-    final random = math.Random(24122026);
+    final random = math.Random(18022027);
     const petalColors = [
       Palette.rose,
       Color(0xFFE88A9C),

@@ -1,31 +1,31 @@
-/// Every fact shown on the invitation, taken from the current (red) wedding
-/// website. Edit this file to change names, dates, times or venues.
+/// Every fact shown on the invitation, taken from the printed invitation
+/// card. Edit this file to change names, dates, times or venues.
 library;
 
 /// One family block shown above the couple's names.
 class Family {
   /// Creates a family block.
   const Family({
-    required this.parents,
     required this.father,
     required this.mother,
-    required this.place,
+    this.fatherNote = '',
+    this.motherNote = '',
   });
 
-  /// Honorific line, e.g. "Mr. & Mrs.".
-  final String parents;
-
-  /// Father's name.
+  /// Father's name with honorific, e.g. "Mr. T. Ramasamy".
   final String father;
 
-  /// Mother's name.
+  /// Mother's name with honorific.
   final String mother;
 
-  /// Home town of the family.
-  final String place;
+  /// Small line under the father's name (degrees, "Late"); may be empty.
+  final String fatherNote;
+
+  /// Small line under the mother's name; may be empty.
+  final String motherNote;
 }
 
-/// One celebration (reception or wedding).
+/// One celebration (betrothal or wedding).
 class WeddingEvent {
   /// Creates an event.
   const WeddingEvent({
@@ -34,10 +34,9 @@ class WeddingEvent {
     required this.startUtc,
     required this.endUtc,
     required this.timeLabel,
-    required this.weekday,
     required this.venue,
     required this.address,
-    required this.mapsQuery,
+    required this.mapsUrl,
     required this.kind,
   });
 
@@ -53,102 +52,168 @@ class WeddingEvent {
   /// End instant in UTC, used for calendar entries.
   final DateTime endUtc;
 
-  /// Local start time as printed on the invitation.
+  /// Local time as printed on the invitation.
   final String timeLabel;
-
-  /// Local weekday name.
-  final String weekday;
 
   /// Venue name.
   final String venue;
 
-  /// Town and district of the venue.
+  /// Landmark and town of the venue.
   final String address;
 
-  /// Text searched on Google Maps for directions.
-  final String mapsQuery;
+  /// Google Maps link of the venue.
+  final String mapsUrl;
 
   /// Which icon and accent the card uses.
   final EventKind kind;
 
   /// Local (IST) calendar day of the event.
   DateTime get localDate => startUtc.add(const Duration(hours: 5, minutes: 30));
+
+  /// Local weekday name, e.g. "Thursday".
+  String get weekday => Wedding.weekdays[localDate.weekday - 1];
+
+  /// "18 February 2027".
+  String get dateLong =>
+      '${localDate.day} ${Wedding.months[localDate.month - 1]} '
+      '${localDate.year}';
 }
 
 /// The two kinds of celebration.
 enum EventKind {
-  /// Evening reception.
-  reception,
+  /// Evening betrothal (engagement).
+  betrothal,
 
-  /// Church wedding ceremony.
+  /// Wedding ceremony (muhurtham).
   wedding,
 }
 
-/// All details of Anish & Mejo's wedding.
+/// All details of Venkatesh & Shynica's wedding.
 abstract final class Wedding {
   /// Short groom name.
-  static const String groomShort = 'Anish';
+  static const String groomShort = 'Venkatesh';
 
   /// Short bride name.
-  static const String brideShort = 'Mejo';
+  static const String brideShort = 'Shynica';
 
   /// Full groom name.
-  static const String groomFull = 'Anish Nishan Vins';
+  static const String groomFull = 'R. Venkatesh';
 
   /// Full bride name.
-  static const String brideFull = 'Pishalin Mejo';
+  static const String brideFull = 'H. Shynica';
+
+  /// Honorific before the groom's name.
+  static const String groomTitle = 'Selvan';
+
+  /// Honorific before the bride's name.
+  static const String brideTitle = 'Selvi';
+
+  /// Groom's degree.
+  static const String groomDegree = 'B.E';
+
+  /// Bride's degrees.
+  static const String brideDegree = 'B.C.A., LL.B (Hons), M.B.A';
+
+  /// Seal monogram.
+  static const String monogram = 'V&S';
 
   /// Groom's family.
   static const Family groomFamily = Family(
-    parents: 'Mr. & Mrs.',
-    father: 'Thomas',
-    mother: 'Sahaya Sumathi',
-    place: 'Kadiapattanam, Kanyakumari, India',
+    father: 'Mr. T. Ramasamy',
+    fatherNote: '(Late)',
+    mother: 'Mrs. R. Janaki',
   );
 
   /// Bride's family.
   static const Family brideFamily = Family(
-    parents: 'Mr. & Mrs.',
-    father: 'Johnson',
-    mother: 'George Mary',
-    place: 'Chinnavilai, Kanyakumari, India',
+    father: 'Mr. C. Haribalakrishnan',
+    fatherNote: 'M.Com, B.L (Advocate)',
+    mother: 'Mrs. H. Vimala',
+    motherNote: 'M.A',
   );
 
-  /// Groom's reception, 23 December 2026, 5:00 PM IST.
-  static final WeddingEvent reception = WeddingEvent(
-    title: "Groom's Reception",
-    subtitle: 'An evening of love, music & feast',
-    startUtc: DateTime.utc(2026, 12, 23, 11, 30),
-    endUtc: DateTime.utc(2026, 12, 23, 14, 30),
-    timeLabel: '5:00 PM',
-    weekday: 'Wednesday',
-    venue: "St. Peter's Hall",
-    address: 'Kadiapattanam, Kanyakumari, India',
-    mapsQuery: "St. Peter's Hall, Kadiapattanam, Kanyakumari",
-    kind: EventKind.reception,
+  static const String _venue = 'P.S. Kumarasamy Raja Thirumana Mandapam';
+  static const String _address = 'Near Sokkar Kovil, Rajapalayam';
+  static const String _maps = 'https://maps.app.goo.gl/AbXaG2EaC6pzvTV57';
+
+  /// Betrothal, Wednesday 17 February 2027, 7:34 PM IST onwards.
+  static final WeddingEvent betrothal = WeddingEvent(
+    title: 'Betrothal',
+    subtitle: 'An evening of blessings',
+    startUtc: DateTime.utc(2027, 2, 17, 14, 4),
+    endUtc: DateTime.utc(2027, 2, 17, 16, 30),
+    timeLabel: '7:34 PM onwards',
+    venue: _venue,
+    address: _address,
+    mapsUrl: _maps,
+    kind: EventKind.betrothal,
   );
 
-  /// Holy matrimony, 24 December 2026, 10:00 AM IST.
+  /// Wedding, Thursday 18 February 2027, 8:30 – 9:30 AM IST.
   static final WeddingEvent wedding = WeddingEvent(
-    title: 'Wedding Celebration',
-    subtitle: 'Holy Matrimony',
-    startUtc: DateTime.utc(2026, 12, 24, 4, 30),
-    endUtc: DateTime.utc(2026, 12, 24, 7, 30),
-    timeLabel: '10:00 AM',
-    weekday: 'Thursday',
-    venue: "St. Antony's Church",
-    address: 'Chinnavilai, Kanyakumari, India',
-    mapsQuery: "St. Antony's Church, Chinnavilai, Kanyakumari",
+    title: 'Wedding',
+    subtitle: 'Muhurtham',
+    startUtc: DateTime.utc(2027, 2, 18, 3),
+    endUtc: DateTime.utc(2027, 2, 18, 4),
+    timeLabel: '8:30 AM – 9:30 AM',
+    venue: _venue,
+    address: _address,
+    mapsUrl: _maps,
     kind: EventKind.wedding,
   );
 
   /// Events in the order they happen.
-  static final List<WeddingEvent> events = [reception, wedding];
+  static final List<WeddingEvent> events = [betrothal, wedding];
 
   /// The moment the countdown runs to.
   static DateTime get weddingMomentUtc => wedding.startUtc;
 
-  /// Closing line from the original invitation.
+  /// Invitation line from the printed card.
+  static const String inviteLine =
+      'Solicit your gracious presence and blessings\n'
+      'on the occasion of the marriage of';
+
+  /// Closing line.
   static const String presenceLine =
-      'Your presence would be the greatest gift we could receive!';
+      'Your presence and blessings would be the greatest gift for us!';
+
+  /// "With best compliments from" names.
+  static const List<String> compliments = ['Relatives & Friends', 'Milo'];
+
+  /// Hashtag shown in the footer.
+  static const String hashtag = '#VenkateshWedsShynica';
+
+  /// English month names.
+  static const List<String> months = [
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December',
+  ];
+
+  /// English weekday names, Monday first.
+  static const List<String> weekdays = [
+    'Monday',
+    'Tuesday',
+    'Wednesday',
+    'Thursday',
+    'Friday',
+    'Saturday',
+    'Sunday',
+  ];
+
+  /// "18 · 02 · 2027".
+  static String get dateDots {
+    final d = wedding.localDate;
+    String two(int v) => v.toString().padLeft(2, '0');
+    return '${two(d.day)} · ${two(d.month)} · ${d.year}';
+  }
 }

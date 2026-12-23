@@ -205,7 +205,7 @@ class OrnateCard extends StatelessWidget {
   }
 }
 
-/// The ornate date badge from the original invitation: "24 | DECEMBER 2026".
+/// The ornate date badge from the original invitation: "18 | FEBRUARY 2027".
 class DateBadge extends StatelessWidget {
   /// Creates a badge for [date].
   const DateBadge({required this.date, super.key});

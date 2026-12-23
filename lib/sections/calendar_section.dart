@@ -4,8 +4,8 @@ import '../data/wedding_details.dart';
 import '../theme/palette.dart';
 import '../widgets/reveal.dart';
 
-/// December 2026 with a beating heart on the wedding day and a ring on the
-/// reception day.
+/// The wedding month with a beating heart on the wedding day and a ring on
+/// the betrothal day.
 class CalendarSection extends StatefulWidget {
   /// Creates the calendar.
   const CalendarSection({super.key});
@@ -39,13 +39,13 @@ class _CalendarSectionState extends State<CalendarSection>
 
   @override
   Widget build(BuildContext context) {
-    const year = 2026;
-    const month = 12;
+    final year = Wedding.wedding.localDate.year;
+    final month = Wedding.wedding.localDate.month;
     final first = DateTime(year, month);
     final leading = first.weekday - 1; // Monday-first grid.
     final days = DateTime(year, month + 1, 0).day;
     final weddingDay = Wedding.wedding.localDate.day;
-    final receptionDay = Wedding.reception.localDate.day;
+    final betrothalDay = Wedding.betrothal.localDate.day;
     const labels = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
 
     return Padding(
@@ -56,7 +56,7 @@ class _CalendarSectionState extends State<CalendarSection>
           child: Column(
             children: [
               Text(
-                'December 2026',
+                '${Wedding.months[month - 1]} $year',
                 style: TextStyles.body.copyWith(
                   fontSize: 26,
                   fontWeight: FontWeight.w600,
@@ -111,7 +111,9 @@ class _CalendarSectionState extends State<CalendarSection>
                                 return Transform.scale(scale: s, child: child);
                               },
                               child: Semantics(
-                                label: 'December $d, wedding day',
+                                label:
+                                    '${Wedding.months[month - 1]} $d, '
+                                    'wedding day',
                                 child: Stack(
                                   alignment: Alignment.center,
                                   children: [
@@ -136,7 +138,7 @@ class _CalendarSectionState extends State<CalendarSection>
                               width: 34,
                               height: 34,
                               alignment: Alignment.center,
-                              decoration: d == receptionDay
+                              decoration: d == betrothalDay
                                   ? BoxDecoration(
                                       shape: BoxShape.circle,
                                       border: Border.all(
@@ -165,11 +167,11 @@ class _CalendarSectionState extends State<CalendarSection>
                       color: Palette.gold,
                       size: 14,
                     ),
-                    '23 · Reception',
+                    '$betrothalDay · ${Wedding.betrothal.title}',
                   ),
                   _legend(
                     const Icon(Icons.favorite, color: Palette.rose, size: 14),
-                    '24 · Wedding',
+                    '$weddingDay · ${Wedding.wedding.title}',
                   ),
                 ],
               ),

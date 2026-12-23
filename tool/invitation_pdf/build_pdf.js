@@ -1,4 +1,4 @@
-// Renders invitation.html to pdf/Anish_Mejo_Wedding_Invitation.pdf.
+// Renders invitation.html to pdf/Venkatesh_Shynica_Wedding_Invitation.pdf.
 //
 // Usage (from the repository root):
 //   node tool/invitation_pdf/build_pdf.js [website-url]
@@ -10,7 +10,7 @@ const { chromium } = require('playwright');
 (async () => {
   const site = process.argv[2] || '';
   const html = path.join(__dirname, 'invitation.html');
-  const out = path.join(__dirname, '..', '..', 'pdf', 'Anish_Mejo_Wedding_Invitation.pdf');
+  const out = path.join(__dirname, '..', '..', 'pdf', 'Venkatesh_Shynica_Wedding_Invitation.pdf');
   const browser = await chromium.launch();
   const page = await browser.newPage();
   const url = 'file://' + html + (site ? '?site=' + encodeURIComponent(site) : '');

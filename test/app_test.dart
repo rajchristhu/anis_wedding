@@ -4,25 +4,35 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('events are in IST order with the right local days', () {
-    expect(Wedding.reception.localDate.day, 23);
-    expect(Wedding.wedding.localDate.day, 24);
+    expect(Wedding.betrothal.localDate.day, 17);
+    expect(Wedding.betrothal.weekday, 'Wednesday');
+    expect(Wedding.wedding.localDate.day, 18);
+    expect(Wedding.wedding.weekday, 'Thursday');
+    expect(Wedding.wedding.dateLong, '18 February 2027');
+    expect(Wedding.dateDots, '18 · 02 · 2027');
     expect(
-      Wedding.reception.startUtc.isBefore(Wedding.wedding.startUtc),
+      Wedding.betrothal.startUtc.isBefore(Wedding.wedding.startUtc),
       isTrue,
     );
   });
 
-  test('reception is at 5:00 PM IST', () {
-    expect(Wedding.reception.timeLabel, '5:00 PM');
+  test('betrothal is at 7:34 PM IST', () {
     expect(
-      Links.calendar(Wedding.reception).queryParameters['dates'],
-      '20261223T113000Z/20261223T143000Z',
+      Links.calendar(Wedding.betrothal).queryParameters['dates'],
+      startsWith('20270217T140400Z/'),
     );
   });
 
-  test('calendar link carries UTC times and venue', () {
+  test('wedding calendar link is 8:30-9:30 AM IST at the mandapam', () {
     final uri = Links.calendar(Wedding.wedding);
-    expect(uri.queryParameters['dates'], '20261224T043000Z/20261224T073000Z');
-    expect(uri.queryParameters['location'], contains("St. Antony's Church"));
+    expect(uri.queryParameters['dates'], '20270218T030000Z/20270218T040000Z');
+    expect(uri.queryParameters['location'], contains('Kumarasamy Raja'));
+  });
+
+  test('directions open the shared Google Maps link', () {
+    expect(
+      Links.directions(Wedding.wedding).toString(),
+      'https://maps.app.goo.gl/AbXaG2EaC6pzvTV57',
+    );
   });
 }

@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../data/wedding_details.dart';
 import '../theme/palette.dart';
 import '../widgets/ornaments.dart';
 
@@ -290,8 +291,8 @@ class _FramedArtwork extends StatelessWidget {
             Semantics(
               image: true,
               label:
-                  'Save the date illustration of Anish and Mejo dancing, '
-                  '24th December 2026',
+                  'Save the date card of ${Wedding.groomShort} and '
+                  '${Wedding.brideShort}, ${Wedding.wedding.dateLong}',
               child: Image.asset(
                 'assets/images/save_the_date.webp',
                 width: width,

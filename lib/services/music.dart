@@ -3,10 +3,10 @@ import 'dart:async';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Background music (Muzumathi instrumental). Browsers only allow audio
-/// after a tap, so it starts when the guest breaks the seal.
+/// Background music (Saayaali, trimmed to start at 0:17). Browsers only
+/// allow audio after a tap, so it starts when the guest breaks the seal.
 class Music extends ChangeNotifier {
-  static const _asset = 'audio/muzumathi_instrumental.mp3';
+  static const _asset = 'audio/saayaali.mp3';
   static const _volume = 0.6;
   static const _fadeIn = Duration(seconds: 3);
 

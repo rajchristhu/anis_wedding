@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<!--
+  Save-the-date card, app icons and link-preview image, drawn in the style of
+  the printed red-and-gold invitation. Rendered to PNG by render.js.
+  ?kind=card (1073×1600) | icon (512×512) | maskable (512×512)
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: GreatVibes; src: url(../../assets/fonts/GreatVibes-Regular.ttf); }
+  @font-face { font-family: Parisienne; src: url(../../assets/fonts/Parisienne-Regular.ttf); }
+  @font-face { font-family: Cinzel; src: url(../../assets/fonts/Cinzel-400.ttf); }
+  @font-face { font-family: Cinzel; font-weight: 700; src: url(../../assets/fonts/Cinzel-700.ttf); }
+  @font-face { font-family: Cormorant; font-style: italic; src: url(../../assets/fonts/CormorantGaramond-Italic.ttf); }
+  html, body { margin: 0; padding: 0; background: #1C0306; }
+  #art { position: relative; overflow: hidden; }
+  .card { width: 1073px; height: 1600px;
+    background: radial-gradient(ellipse at 50% 46%, #C4152F 0%, #A30F25 45%, #6E0817 100%); }
+  .icon { width: 512px; height: 512px;
+    background: radial-gradient(circle at 50% 45%, #8E1023 0%, #4A0712 70%, #2A0409 100%); }
+  svg.layer { position: absolute; left: 0; top: 0; }
+  .gold { background: linear-gradient(135deg, #B8862F 0%, #F8E9C4 30%, #E8C77A 50%, #9C6B1E 75%, #F3DB9A 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .text { position: absolute; left: 0; right: 0; text-align: center; }
+  .caps { font-family: Cinzel; letter-spacing: 8px; color: #F8E9C4; }
+  .script { font-family: GreatVibes; }
+  .names { font-family: Parisienne; -webkit-text-stroke: 2px #E2BD6C; }
+</style>
+</head>
+<body>
+<div id="art"></div>
+<script>
+const kind = new URLSearchParams(location.search).get('kind') || 'card';
+const art = document.getElementById('art');
+const NS = 'http://www.w3.org/2000/svg';
+// Deterministic random numbers so every render is identical.
+let seed = 18022027;
+const rand = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
+
+const defs = `
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#B8862F"/><stop offset=".3" stop-color="#F8E9C4"/>
+      <stop offset=".5" stop-color="#E8C77A"/><stop offset=".75" stop-color="#9C6B1E"/>
+      <stop offset="1" stop-color="#F3DB9A"/>
+    </linearGradient>
+    <radialGradient id="mari" cx=".4" cy=".35" r=".7">
+      <stop offset="0" stop-color="#FFD36A"/><stop offset=".6" stop-color="#F59A1B"/><stop offset="1" stop-color="#C9620A"/>
+    </radialGradient>
+    <radialGradient id="mariY" cx=".4" cy=".35" r=".7">
+      <stop offset="0" stop-color="#FFF1A0"/><stop offset=".6" stop-color="#F7C928"/><stop offset="1" stop-color="#C79410"/>
+    </radialGradient>
+    <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4E8A2A"/><stop offset="1" stop-color="#1F4F17"/>
+    </linearGradient>
+    <!-- Corner flourish in the style of the printed card. -->
+    <symbol id="corner" viewBox="0 0 200 200">
+      <g fill="none" stroke="url(#g)" stroke-linecap="round">
+        <path d="M10 190 L10 40 Q10 10 40 10 L190 10" stroke-width="4"/>
+        <path d="M24 150 C24 60 60 24 150 24" stroke-width="3"/>
+        <path d="M40 110 C40 52 60 40 90 44 C118 48 112 84 86 78 C70 74 74 58 88 60" stroke-width="3.4"/>
+        <path d="M110 40 C52 40 40 60 44 90 C48 118 84 112 78 86 C74 70 58 74 60 88" stroke-width="3.4"/>
+        <path d="M52 52 C70 70 92 96 128 104" stroke-width="2.4"/>
+        <path d="M52 52 C70 70 96 92 104 128" stroke-width="2.4"/>
+      </g>
+      <g fill="url(#g)">
+        <path d="M128 104 Q150 92 166 104 Q150 116 128 104Z"/>
+        <path d="M104 128 Q92 150 104 166 Q116 150 104 128Z"/>
+        <circle cx="10" cy="10" r="8"/><circle cx="150" cy="24" r="5"/><circle cx="24" cy="150" r="5"/>
+        <circle cx="190" cy="10" r="4"/><circle cx="10" cy="190" r="4"/>
+        <path d="M30 30 Q46 36 52 52 Q36 46 30 30Z"/>
+      </g>
+    </symbol>
+    <!-- Half of the flourish divider. -->
+    <symbol id="flourish" viewBox="0 0 260 47">
+      <g id="half">
+        <path d="M143 23.5 C166 -2 198 47 223.6 23.5 C236 9 247 19 257.4 23.5" fill="none" stroke="url(#g)" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M182 26 Q192 4 205.4 18" fill="none" stroke="url(#g)" stroke-width="1.6" stroke-linecap="round"/>
+        <circle cx="205.4" cy="18" r="2.3" fill="url(#g)"/>
+        <circle cx="258.7" cy="23.5" r="2.8" fill="url(#g)"/>
+        <path d="M161 23.5 Q173 2 184.5 7 Q173 21 161 23.5Z" fill="url(#g)"/>
+        <path d="M210.6 23.5 Q222 2 234 7 Q222 21 210.6 23.5Z" fill="url(#g)"/>
+      </g>
+      <use href="#half" transform="translate(260 0) scale(-1 1)"/>
+      <circle cx="130" cy="23.5" r="9" fill="url(#g)"/>
+      <circle cx="130" cy="23.5" r="16" fill="none" stroke="url(#g)" stroke-width="1.2"/>
+    </symbol>
+  </defs>`;
+
+// A ring-of-petals mandala centred on (cx, cy).
+function mandala(cx, cy, r, opacity) {
+  let s = `<g opacity="${opacity}" fill="none" stroke="url(#g)">`;
+  const rings = [
+    { n: 32, r0: 0.86, r1: 1.0, w: 1.6 },
+    { n: 24, r0: 0.66, r1: 0.86, w: 1.8 },
+    { n: 16, r0: 0.46, r1: 0.66, w: 2 },
+    { n: 12, r0: 0.3, r1: 0.46, w: 2 },
+  ];
+  for (const ring of rings) {
+    for (let i = 0; i < ring.n; i++) {
+      const a = (i / ring.n) * Math.PI * 2;
+      const da = Math.PI / ring.n * 0.9;
+      const p = (rr, aa) => `${(cx + Math.cos(aa) * rr * r).toFixed(1)} ${(cy + Math.sin(aa) * rr * r).toFixed(1)}`;
+      s += `<path stroke-width="${ring.w}" d="M${p(ring.r0, a - da)} Q${p(ring.r1 * 1.02, a - da * 0.4)} ${p(ring.r1, a)} Q${p(ring.r1 * 1.02, a + da * 0.4)} ${p(ring.r0, a + da)}"/>`;
+    }
+    s += `<circle cx="${cx}" cy="${cy}" r="${(ring.r0 * r).toFixed(1)}" stroke-width="1.2"/>`;
+  }
+  for (let i = 0; i < 32; i++) {
+    const a = (i / 32) * Math.PI * 2;
+    s += `<circle cx="${(cx + Math.cos(a) * r * 1.06).toFixed(1)}" cy="${(cy + Math.sin(a) * r * 1.06).toFixed(1)}" r="2.6" fill="url(#g)" stroke="none"/>`;
+  }
+  return s + '</g>';
+}
+
+// Marigold garland swags hanging from the top edge, with mango leaves.
+function toran(width) {
+  let s = '';
+  const swags = 4, sw = width / swags;
+  for (let k = 0; k < swags; k++) {
+    const x0 = k * sw, x1 = x0 + sw, sag = 92;
+    for (let i = 0; i <= 22; i++) {
+      const t = i / 22;
+      const x = x0 + t * sw;
+      const y = 26 + sag * 4 * t * (1 - t);
+      s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(12 + rand() * 2).toFixed(1)}" fill="url(#${i % 3 === 1 ? 'mariY' : 'mari'})"/>`;
+    }
+    // Hanging string with blooms and a little gold bell at each joint.
+    if (k > 0) s += hanging(x0, 30);
+  }
+  // Mango leaves along the top.
+  for (let x = 14; x < width; x += 38) {
+    s += `<path d="M${x} 0 Q${x + 14} 30 ${x + 2} 58 Q${x - 12} 30 ${x} 0Z" fill="url(#leaf)" opacity=".95"/>`;
+    s += `<path d="M${x} 2 L${x + 1} 54" stroke="#9BC46B" stroke-width="1" opacity=".6"/>`;
+  }
+  return s;
+}
+
+function hanging(x, y0) {
+  let s = `<path d="M${x} ${y0} L${x} ${y0 + 150}" stroke="#E8C77A" stroke-width="1.5"/>`;
+  for (let i = 0; i < 6; i++) {
+    s += `<circle cx="${x}" cy="${y0 + 20 + i * 22}" r="10" fill="url(#${i % 2 ? 'mariY' : 'mari'})"/>`;
+  }
+  s += `<path d="M${x - 11} ${y0 + 176} Q${x} ${y0 + 146} ${x + 11} ${y0 + 176} Z" fill="url(#g)"/>`;
+  s += `<circle cx="${x}" cy="${y0 + 180}" r="4" fill="url(#g)"/>`;
+  return s;
+}
+
+function svgLayer(w, h, inner) {
+  return `<svg class="layer" xmlns="${NS}" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${defs}${inner}</svg>`;
+}
+
+function text(top, cls, size, content, extra = '') {
+  return `<div class="text ${cls}" style="top:${top}px;font-size:${size}px;${extra}">${content}</div>`;
+}
+
+if (kind === 'card') {
+  const W = 1073, H = 1600;
+  art.className = 'card';
+  // Faint damask dots.
+  let dots = '';
+  for (let y = 60; y < H; y += 64) for (let x = (y / 64 % 2) * 32 + 16; x < W; x += 64) {
+    dots += `<circle cx="${x}" cy="${y}" r="2" fill="#F3DB9A" opacity=".08"/>`;
+  }
+  const corner = (x, y, sx, sy) => `<use href="#corner" x="0" y="0" width="200" height="200" transform="translate(${x} ${y}) scale(${sx} ${sy})"/>`;
+  art.innerHTML = svgLayer(W, H, `
+    ${dots}
+    ${mandala(W / 2, 940, 330, 0.16)}
+    <rect x="40" y="40" width="${W - 80}" height="${H - 80}" fill="none" stroke="url(#g)" stroke-width="3"/>
+    <rect x="56" y="56" width="${W - 112}" height="${H - 112}" fill="none" stroke="url(#g)" stroke-width="1.2"/>
+    ${corner(46, 46, 1, 1)}${corner(W - 46, 46, -1, 1)}${corner(46, H - 46, 1, -1)}${corner(W - 46, H - 46, -1, -1)}
+    ${toran(W)}
+    ${hanging(120, 40)}${hanging(W - 120, 40)}
+    <use href="#flourish" x="${W / 2 - 230}" y="455" width="460" height="83"/>
+    <use href="#flourish" x="${W / 2 - 200}" y="1238" width="400" height="72"/>
+  `) +
+    text(250, 'script gold', 150, 'Save the Date', 'line-height:1.1') +
+    text(430, 'caps', 26, 'For the wedding of') +
+    text(560, 'names gold', 140, 'Venkatesh', 'line-height:1.25') +
+    text(745, 'script', 110, '&amp;', 'color:#F6B9C3;line-height:1') +
+    text(860, 'names gold', 140, 'Shynica', 'line-height:1.25') +
+    text(1080, 'caps', 40, '18<sup style="font-size:22px">th</sup> February 2027', 'letter-spacing:6px;color:#F8E9C4') +
+    text(1150, '', 34, 'Thursday · 8:30 AM', 'font-family:Cormorant;font-style:italic;color:#F8E9C4') +
+    text(1330, 'caps', 22, 'P.S. Kumarasamy Raja Thirumana Mandapam', 'letter-spacing:4px') +
+    text(1372, '', 30, 'Rajapalayam', 'font-family:Cormorant;font-style:italic;color:#F8E9C4');
+} else {
+  const S = 512;
+  art.className = 'icon';
+  // The maskable icon keeps its art inside the central 80% safe zone.
+  const k = kind === 'maskable' ? 0.78 : 1;
+  art.innerHTML = svgLayer(S, S, `
+    <g transform="translate(${S / 2} ${S / 2}) scale(${k}) translate(${-S / 2} ${-S / 2})">
+      ${mandala(S / 2, S / 2, 220, 0.9)}
+      <circle cx="${S / 2}" cy="${S / 2}" r="132" fill="#5A0814" stroke="url(#g)" stroke-width="4"/>
+    </g>`) +
+    `<div class="text names gold" style="top:${S / 2 - 70 * k}px;font-size:${112 * k}px;line-height:1.2;-webkit-text-stroke:${2 * k}px #E2BD6C">V&amp;S</div>`;
+}
+document.fonts.ready.then(() => { document.body.dataset.ready = '1'; });
+</script>
+</body>
+</html>

@@ -44,16 +44,21 @@ class FooterSection extends StatelessWidget {
           const SizedBox(height: 6),
           const Reveal(
             style: RevealStyle.zoom,
-            child: GoldText(
-              '${Wedding.groomShort} & ${Wedding.brideShort}',
-              boldness: 1.5,
-              style: TextStyle(
-                fontFamily: Fonts.names,
-                fontSize: 52,
-                height: 1.35,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: GoldText(
+                '${Wedding.groomShort} & ${Wedding.brideShort}',
+                boldness: 1.5,
+                style: TextStyle(
+                  fontFamily: Fonts.names,
+                  fontSize: 52,
+                  height: 1.35,
+                ),
               ),
             ),
           ),
+          const SizedBox(height: 22),
+          const Reveal(child: _Compliments()),
           const SizedBox(height: 26),
           Reveal(
             child: GoldButton(
@@ -64,8 +69,9 @@ class FooterSection extends StatelessWidget {
                 Links.open(
                   Links.whatsApp(
                     'You are invited to the wedding of ${Wedding.groomFull} & '
-                    '${Wedding.brideFull} on 24 December 2026 at '
-                    "St. Antony's Church, Chinnavilai. ${Uri.base.removeFragment()}",
+                    '${Wedding.brideFull} on ${Wedding.wedding.dateLong}, '
+                    '${Wedding.wedding.timeLabel} at ${Wedding.wedding.venue}, '
+                    '${Wedding.wedding.address}. ${Uri.base.removeFragment()}',
                   ),
                 ),
               ),
@@ -73,7 +79,7 @@ class FooterSection extends StatelessWidget {
           ),
           const SizedBox(height: 40),
           Text(
-            '#AnishWedsMejo',
+            Wedding.hashtag,
             style: TextStyles.caps.copyWith(color: Palette.gold, fontSize: 12),
           ),
           const SizedBox(height: 48),
@@ -81,6 +87,42 @@ class FooterSection extends StatelessWidget {
           const DeveloperWatermark(),
         ],
       ),
+    );
+  }
+}
+
+/// "With best compliments from" block from the printed card.
+class _Compliments extends StatelessWidget {
+  const _Compliments();
+
+  @override
+  Widget build(BuildContext context) {
+    final names = TextStyles.body.copyWith(
+      fontSize: 19,
+      fontStyle: FontStyle.italic,
+      color: Palette.ivory,
+    );
+    return Column(
+      children: [
+        Text(
+          'WITH BEST COMPLIMENTS FROM',
+          textAlign: TextAlign.center,
+          style: TextStyles.caps.copyWith(fontSize: 11),
+        ),
+        const SizedBox(height: 6),
+        for (final (i, name) in Wedding.compliments.indexed)
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(name, style: names),
+              // The family dog signs with his paws.
+              if (i == Wedding.compliments.length - 1 && name == 'Milo') ...[
+                const SizedBox(width: 6),
+                const Icon(Icons.pets, size: 16, color: Palette.gold),
+              ],
+            ],
+          ),
+      ],
     );
   }
 }

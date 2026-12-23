@@ -85,7 +85,8 @@ class _CountdownSectionState extends State<CountdownSection> {
           const SizedBox(height: 22),
           Reveal(
             child: Text(
-              'Thursday · 24 December 2026 · 10:00 AM',
+              '${Wedding.wedding.weekday} · ${Wedding.wedding.dateLong} · '
+              '${Wedding.wedding.timeLabel}',
               textAlign: TextAlign.center,
               style: TextStyles.body.copyWith(
                 color: Palette.champagne,

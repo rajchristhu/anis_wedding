@@ -4,12 +4,8 @@ import '../data/wedding_details.dart';
 
 /// Builds and opens outside links: maps, calendars and WhatsApp.
 abstract final class Links {
-  /// Google Maps search for the event venue.
-  static Uri directions(WeddingEvent event) => Uri.https(
-    'www.google.com',
-    '/maps/search/',
-    {'api': '1', 'query': event.mapsQuery},
-  );
+  /// Google Maps link of the event venue.
+  static Uri directions(WeddingEvent event) => Uri.parse(event.mapsUrl);
 
   /// Google Calendar "add event" page pre-filled with the event.
   static Uri calendar(WeddingEvent event) {

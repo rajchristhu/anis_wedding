@@ -287,19 +287,22 @@ class _EnvelopeIntroState extends State<EnvelopeIntro>
                             style: TextStyles.caps.copyWith(fontSize: 11),
                           ),
                           const SizedBox(height: 14),
-                          const GoldText(
-                            '${Wedding.groomShort}  &  ${Wedding.brideShort}',
-                            shine: false,
-                            boldness: 1.3,
-                            style: TextStyle(
-                              fontFamily: Fonts.names,
-                              fontSize: 44,
-                              height: 1.25,
+                          const FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: GoldText(
+                              '${Wedding.groomShort} & ${Wedding.brideShort}',
+                              shine: false,
+                              boldness: 1.3,
+                              style: TextStyle(
+                                fontFamily: Fonts.names,
+                                fontSize: 40,
+                                height: 1.25,
+                              ),
                             ),
                           ),
                           const SizedBox(height: 6),
                           Text(
-                            '24 · 12 · 2026',
+                            Wedding.dateDots,
                             style: TextStyles.caps.copyWith(
                               fontSize: 15,
                               letterSpacing: 5,
@@ -489,7 +492,7 @@ class _WaxSeal extends StatelessWidget {
           painter: const _SealPainter(),
           child: Center(
             child: Text(
-              'A&M',
+              Wedding.monogram,
               style: TextStyle(
                 fontFamily: Fonts.names,
                 fontSize: 34,

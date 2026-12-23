@@ -12,7 +12,7 @@ void main() {
   runApp(const WeddingApp());
 }
 
-/// Anish & Mejo's wedding invitation.
+/// Venkatesh & Shynica's wedding invitation.
 class WeddingApp extends StatelessWidget {
   /// Creates the app.
   const WeddingApp({super.key});
@@ -20,7 +20,7 @@ class WeddingApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Anish & Mejo · Wedding Invitation',
+      title: 'Venkatesh & Shynica · Wedding Invitation',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         brightness: Brightness.dark,

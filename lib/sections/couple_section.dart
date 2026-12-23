@@ -19,38 +19,41 @@ class CoupleSection extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 40),
       child: Column(
         children: [
-          const Reveal(
+          Reveal(
             style: RevealStyle.zoom,
-            child: Column(
-              children: [
-                GoldText(
-                  'ANISH',
-                  style: TextStyle(
-                    fontFamily: Fonts.caps,
-                    fontSize: 44,
-                    letterSpacing: 6,
-                    height: 1,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Column(
+                children: [
+                  GoldText(
+                    Wedding.groomShort.toUpperCase(),
+                    style: const TextStyle(
+                      fontFamily: Fonts.caps,
+                      fontSize: 44,
+                      letterSpacing: 6,
+                      height: 1,
+                    ),
                   ),
-                ),
-                Text(
-                  '&',
-                  style: TextStyle(
-                    fontFamily: Fonts.script,
-                    fontSize: 40,
-                    color: Palette.rose,
-                    height: 1,
+                  const Text(
+                    '&',
+                    style: TextStyle(
+                      fontFamily: Fonts.script,
+                      fontSize: 40,
+                      color: Palette.rose,
+                      height: 1,
+                    ),
                   ),
-                ),
-                GoldText(
-                  'MEJO',
-                  style: TextStyle(
-                    fontFamily: Fonts.caps,
-                    fontSize: 44,
-                    letterSpacing: 6,
-                    height: 1,
+                  GoldText(
+                    Wedding.brideShort.toUpperCase(),
+                    style: const TextStyle(
+                      fontFamily: Fonts.caps,
+                      fontSize: 44,
+                      letterSpacing: 6,
+                      height: 1,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
           const SizedBox(height: 30),
@@ -85,13 +88,20 @@ class CoupleSection extends StatelessWidget {
           const SizedBox(height: 40),
           Reveal(
             child: Text(
-              'WE JOYFULLY ANNOUNCE\nTHE WEDDING OF OUR CHILDREN',
+              Wedding.inviteLine,
               textAlign: TextAlign.center,
-              style: TextStyles.caps.copyWith(fontSize: 15, height: 1.6),
+              style: TextStyles.body.copyWith(
+                fontSize: 19,
+                fontStyle: FontStyle.italic,
+                color: Palette.champagne,
+                height: 1.4,
+              ),
             ),
           ),
-          const SizedBox(height: 30),
+          const SizedBox(height: 26),
+          const _PersonLabel(Wedding.groomTitle),
           const _HandwrittenName(text: Wedding.groomFull),
+          const _PersonLabel(Wedding.groomDegree),
           const SizedBox(height: 4),
           const Reveal(
             style: RevealStyle.zoom,
@@ -109,10 +119,12 @@ class CoupleSection extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 4),
+          const _PersonLabel(Wedding.brideTitle),
           const _HandwrittenName(
             text: Wedding.brideFull,
             delay: Duration(milliseconds: 300),
           ),
+          const _PersonLabel(Wedding.brideDegree),
         ],
       ),
     );
@@ -135,34 +147,49 @@ class _FamilyBlock extends StatelessWidget {
           style: TextStyles.caps.copyWith(fontSize: 10, color: Palette.gold),
         ),
         const SizedBox(height: 10),
-        Text(family.parents, style: TextStyles.body.copyWith(fontSize: 16)),
-        Text(
-          family.father,
-          textAlign: TextAlign.center,
-          style: TextStyles.body.copyWith(
-            fontSize: 21,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        Text(
-          family.mother,
-          textAlign: TextAlign.center,
-          style: TextStyles.body.copyWith(
-            fontSize: 21,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        const SizedBox(height: 6),
-        Text(
-          family.place,
-          textAlign: TextAlign.center,
-          style: TextStyles.body.copyWith(
-            fontSize: 14,
-            color: Palette.champagne.withValues(alpha: 0.8),
-            fontStyle: FontStyle.italic,
-          ),
-        ),
+        ..._person(family.father, family.fatherNote),
+        const SizedBox(height: 8),
+        ..._person(family.mother, family.motherNote),
       ],
+    );
+  }
+
+  List<Widget> _person(String name, String note) => [
+    Text(
+      name,
+      textAlign: TextAlign.center,
+      style: TextStyles.body.copyWith(
+        fontSize: 19,
+        fontWeight: FontWeight.w600,
+      ),
+    ),
+    if (note.isNotEmpty)
+      Text(
+        note,
+        textAlign: TextAlign.center,
+        style: TextStyles.body.copyWith(
+          fontSize: 14,
+          color: Palette.champagne.withValues(alpha: 0.8),
+          fontStyle: FontStyle.italic,
+        ),
+      ),
+  ];
+}
+
+/// Small caps line around a name: the honorific above, the degree below.
+class _PersonLabel extends StatelessWidget {
+  const _PersonLabel(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Reveal(
+      child: Text(
+        text.toUpperCase(),
+        textAlign: TextAlign.center,
+        style: TextStyles.caps.copyWith(fontSize: 12, color: Palette.gold),
+      ),
     );
   }
 }

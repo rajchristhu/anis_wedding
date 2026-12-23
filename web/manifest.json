@@ -1,11 +1,11 @@
 {
-    "name": "Anish & Mejo \u00b7 Wedding Invitation",
-    "short_name": "Anish & Mejo",
+    "name": "Venkatesh & Shynica \u00b7 Wedding Invitation",
+    "short_name": "Venkatesh & Shynica",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#1C0306",
     "theme_color": "#3A0810",
-    "description": "Wedding invitation of Anish & Mejo, 24 December 2026",
+    "description": "Wedding invitation of Venkatesh & Shynica, 18 February 2027",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

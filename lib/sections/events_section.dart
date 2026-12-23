@@ -132,7 +132,7 @@ class _EventCardState extends State<_EventCard> {
                   ],
                 ),
                 child: Icon(
-                  isWedding ? Icons.church : Icons.nightlife,
+                  isWedding ? Icons.temple_hindu : Icons.diamond,
                   color: Palette.maroon,
                   size: 30,
                 ),
@@ -165,6 +165,7 @@ class _EventCardState extends State<_EventCard> {
               const SizedBox(height: 18),
               Text(
                 '${event.timeLabel}   ·   ${event.weekday.toUpperCase()}',
+                textAlign: TextAlign.center,
                 style: TextStyles.caps.copyWith(fontSize: 13),
               ),
               const SizedBox(height: 10),

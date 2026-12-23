@@ -5,6 +5,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../data/wedding_details.dart';
 import '../theme/palette.dart';
 import '../widgets/common.dart';
 import '../widgets/confetti.dart';
@@ -265,15 +266,15 @@ class _HiddenDate extends StatelessWidget {
                 ),
               ),
               Text(
-                'Thursday',
+                Wedding.wedding.weekday,
                 style: TextStyles.script.copyWith(
                   color: Palette.wine,
                   fontSize: 28,
                   height: 1.1,
                 ),
               ),
-              const Text(
-                '24',
+              Text(
+                '${Wedding.wedding.localDate.day}',
                 style: TextStyle(
                   fontFamily: Fonts.caps,
                   fontSize: 52,
@@ -283,7 +284,9 @@ class _HiddenDate extends StatelessWidget {
                 ),
               ),
               Text(
-                'DECEMBER 2026',
+                '${Wedding.months[Wedding.wedding.localDate.month - 1]} '
+                        '${Wedding.wedding.localDate.year}'
+                    .toUpperCase(),
                 style: TextStyles.caps.copyWith(
                   color: Palette.wine,
                   fontSize: 13,
@@ -291,7 +294,7 @@ class _HiddenDate extends StatelessWidget {
               ),
               const SizedBox(height: 4),
               Text(
-                '10:00 AM',
+                Wedding.wedding.timeLabel,
                 style: TextStyles.body.copyWith(
                   color: Palette.wine,
                   fontSize: 15,
