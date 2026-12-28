@@ -292,14 +292,15 @@ class _HiddenDate extends StatelessWidget {
                   fontSize: 13,
                 ),
               ),
-              const SizedBox(height: 4),
-              Text(
-                Wedding.wedding.timeLabel,
-                style: TextStyles.body.copyWith(
-                  color: Palette.wine,
-                  fontSize: 15,
+              if (Wedding.wedding.hasTime) const SizedBox(height: 4),
+              if (Wedding.wedding.hasTime)
+                Text(
+                  Wedding.wedding.timeLabel,
+                  style: TextStyles.body.copyWith(
+                    color: Palette.wine,
+                    fontSize: 15,
+                  ),
                 ),
-              ),
             ],
           ),
         ),

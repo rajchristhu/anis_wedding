@@ -4,35 +4,29 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('events are in IST order with the right local days', () {
-    expect(Wedding.betrothal.localDate.day, 17);
-    expect(Wedding.betrothal.weekday, 'Wednesday');
-    expect(Wedding.wedding.localDate.day, 18);
-    expect(Wedding.wedding.weekday, 'Thursday');
-    expect(Wedding.wedding.dateLong, '18 February 2027');
-    expect(Wedding.dateDots, '18 · 02 · 2027');
+    expect(Wedding.reception.localDate.day, 3);
+    expect(Wedding.reception.weekday, 'Sunday');
+    expect(Wedding.wedding.localDate.day, 4);
+    expect(Wedding.wedding.weekday, 'Monday');
+    expect(Wedding.wedding.dateLong, '4 January 2027');
+    expect(Wedding.dateDots, '04 · 01 · 2027');
     expect(
-      Wedding.betrothal.startUtc.isBefore(Wedding.wedding.startUtc),
+      Wedding.reception.startUtc.isBefore(Wedding.wedding.startUtc),
       isTrue,
     );
   });
 
-  test('betrothal is at 7:34 PM IST', () {
+  test('reception is at 4:00 PM IST', () {
     expect(
-      Links.calendar(Wedding.betrothal).queryParameters['dates'],
-      startsWith('20270217T140400Z/'),
+      Links.calendar(Wedding.reception).queryParameters['dates'],
+      '20270103T103000Z/20270103T143000Z',
     );
   });
 
-  test('wedding calendar link is 8:30-9:30 AM IST at the mandapam', () {
+  test('wedding has no time yet, so its calendar entry is all-day', () {
+    expect(Wedding.wedding.dateLine, 'Monday · 4 January 2027');
     final uri = Links.calendar(Wedding.wedding);
-    expect(uri.queryParameters['dates'], '20270218T030000Z/20270218T040000Z');
-    expect(uri.queryParameters['location'], contains('Kumarasamy Raja'));
-  });
-
-  test('directions open the shared Google Maps link', () {
-    expect(
-      Links.directions(Wedding.wedding).toString(),
-      'https://maps.app.goo.gl/AbXaG2EaC6pzvTV57',
-    );
+    expect(uri.queryParameters['dates'], '20270104/20270105');
+    expect(uri.queryParameters['location'], contains('St. Ignatius Church'));
   });
 }

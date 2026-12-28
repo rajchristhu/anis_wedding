@@ -5,7 +5,7 @@ import '../theme/palette.dart';
 import '../widgets/reveal.dart';
 
 /// The wedding month with a beating heart on the wedding day and a ring on
-/// the betrothal day.
+/// the reception day.
 class CalendarSection extends StatefulWidget {
   /// Creates the calendar.
   const CalendarSection({super.key});
@@ -45,7 +45,7 @@ class _CalendarSectionState extends State<CalendarSection>
     final leading = first.weekday - 1; // Monday-first grid.
     final days = DateTime(year, month + 1, 0).day;
     final weddingDay = Wedding.wedding.localDate.day;
-    final betrothalDay = Wedding.betrothal.localDate.day;
+    final receptionDay = Wedding.reception.localDate.day;
     const labels = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
 
     return Padding(
@@ -138,7 +138,7 @@ class _CalendarSectionState extends State<CalendarSection>
                               width: 34,
                               height: 34,
                               alignment: Alignment.center,
-                              decoration: d == betrothalDay
+                              decoration: d == receptionDay
                                   ? BoxDecoration(
                                       shape: BoxShape.circle,
                                       border: Border.all(
@@ -167,7 +167,7 @@ class _CalendarSectionState extends State<CalendarSection>
                       color: Palette.gold,
                       size: 14,
                     ),
-                    '$betrothalDay · ${Wedding.betrothal.title}',
+                    '$receptionDay · ${Wedding.reception.title}',
                   ),
                   _legend(
                     const Icon(Icons.favorite, color: Palette.rose, size: 14),

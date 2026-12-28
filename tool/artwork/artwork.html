@@ -35,7 +35,7 @@ const kind = new URLSearchParams(location.search).get('kind') || 'card';
 const art = document.getElementById('art');
 const NS = 'http://www.w3.org/2000/svg';
 // Deterministic random numbers so every render is identical.
-let seed = 18022027;
+let seed = 4012027;
 const rand = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
 
 const defs = `
@@ -176,13 +176,13 @@ if (kind === 'card') {
   `) +
     text(250, 'script gold', 150, 'Save the Date', 'line-height:1.1') +
     text(430, 'caps', 26, 'For the wedding of') +
-    text(560, 'names gold', 140, 'Venkatesh', 'line-height:1.25') +
+    text(560, 'names gold', 150, 'Renish', 'line-height:1.25') +
     text(745, 'script', 110, '&amp;', 'color:#F6B9C3;line-height:1') +
-    text(860, 'names gold', 140, 'Shynica', 'line-height:1.25') +
-    text(1080, 'caps', 40, '18<sup style="font-size:22px">th</sup> February 2027', 'letter-spacing:6px;color:#F8E9C4') +
-    text(1150, '', 34, 'Thursday · 8:30 AM', 'font-family:Cormorant;font-style:italic;color:#F8E9C4') +
-    text(1330, 'caps', 22, 'P.S. Kumarasamy Raja Thirumana Mandapam', 'letter-spacing:4px') +
-    text(1372, '', 30, 'Rajapalayam', 'font-family:Cormorant;font-style:italic;color:#F8E9C4');
+    text(860, 'names gold', 150, 'Sheena', 'line-height:1.25') +
+    text(1080, 'caps', 40, '4<sup style="font-size:22px">th</sup> January 2027', 'letter-spacing:6px;color:#F8E9C4') +
+    text(1150, '', 34, 'Monday · Holy Matrimony', 'font-family:Cormorant;font-style:italic;color:#F8E9C4') +
+    text(1330, 'caps', 26, 'St. Ignatius Church', 'letter-spacing:5px') +
+    text(1372, '', 30, 'Kurumbanai', 'font-family:Cormorant;font-style:italic;color:#F8E9C4');
 } else {
   const S = 512;
   art.className = 'icon';
@@ -193,7 +193,7 @@ if (kind === 'card') {
       ${mandala(S / 2, S / 2, 220, 0.9)}
       <circle cx="${S / 2}" cy="${S / 2}" r="132" fill="#5A0814" stroke="url(#g)" stroke-width="4"/>
     </g>`) +
-    `<div class="text names gold" style="top:${S / 2 - 70 * k}px;font-size:${112 * k}px;line-height:1.2;-webkit-text-stroke:${2 * k}px #E2BD6C">V&amp;S</div>`;
+    `<div class="text names gold" style="top:${S / 2 - 70 * k}px;font-size:${112 * k}px;line-height:1.2;-webkit-text-stroke:${2 * k}px #E2BD6C">R&amp;S</div>`;
 }
 document.fonts.ready.then(() => { document.body.dataset.ready = '1'; });
 </script>

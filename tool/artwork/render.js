@@ -1,6 +1,5 @@
-// Builds the site's images: the save-the-date picture (from couple_photo.webp)
-// with its PDF and link-preview copies, and the V&S app icons and favicon
-// drawn by artwork.html.
+// Renders artwork.html into the site's images: the save-the-date card with
+// its PDF and link-preview copies, the R&S app icons and the favicon.
 //
 // Usage (from the repository root): node tool/artwork/render.js
 // Needs Playwright with Chromium, and python3 with Pillow for WebP/JPEG.
@@ -20,9 +19,10 @@ const tmp = require('os').tmpdir();
     await page.locator('#art').screenshot({ path: file });
     await page.close();
   }
-  const card = path.join(__dirname, 'couple_photo.webp');
+  const card = path.join(tmp, 'card.png');
   const icon = path.join(tmp, 'icon.png');
   const mask = path.join(tmp, 'maskable.png');
+  await shot('card', 1073, 1600, card);
   await shot('icon', 512, 512, icon);
   await shot('maskable', 512, 512, mask);
   await browser.close();

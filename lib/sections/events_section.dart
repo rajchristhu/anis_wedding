@@ -132,7 +132,7 @@ class _EventCardState extends State<_EventCard> {
                   ],
                 ),
                 child: Icon(
-                  isWedding ? Icons.temple_hindu : Icons.diamond,
+                  isWedding ? Icons.church : Icons.nightlife,
                   color: Palette.maroon,
                   size: 30,
                 ),
@@ -164,7 +164,9 @@ class _EventCardState extends State<_EventCard> {
               ),
               const SizedBox(height: 18),
               Text(
-                '${event.timeLabel}   ·   ${event.weekday.toUpperCase()}',
+                event.hasTime
+                    ? '${event.timeLabel}   ·   ${event.weekday.toUpperCase()}'
+                    : event.weekday.toUpperCase(),
                 textAlign: TextAlign.center,
                 style: TextStyles.caps.copyWith(fontSize: 13),
               ),
@@ -189,6 +191,23 @@ class _EventCardState extends State<_EventCard> {
                 textAlign: TextAlign.center,
                 style: TextStyles.body.copyWith(fontSize: 17),
               ),
+              if (event.followedBy.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                Text(
+                  'FOLLOWED BY',
+                  style: TextStyles.caps.copyWith(fontSize: 10),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  event.followedBy.toUpperCase(),
+                  textAlign: TextAlign.center,
+                  style: TextStyles.caps.copyWith(
+                    fontSize: 14,
+                    color: Palette.gold,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
               const SizedBox(height: 22),
               Wrap(
                 alignment: WrapAlignment.center,

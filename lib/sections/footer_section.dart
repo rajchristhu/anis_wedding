@@ -58,7 +58,8 @@ class FooterSection extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 22),
-          const Reveal(child: _Compliments()),
+          if (Wedding.compliments.isNotEmpty)
+            const Reveal(child: _Compliments()),
           const SizedBox(height: 26),
           Reveal(
             child: GoldButton(
@@ -69,9 +70,9 @@ class FooterSection extends StatelessWidget {
                 Links.open(
                   Links.whatsApp(
                     'You are invited to the wedding of ${Wedding.groomFull} & '
-                    '${Wedding.brideFull} on ${Wedding.wedding.dateLong}, '
-                    '${Wedding.wedding.timeLabel} at ${Wedding.wedding.venue}, '
-                    '${Wedding.wedding.address}. ${Uri.base.removeFragment()}',
+                    '${Wedding.brideFull} on ${Wedding.wedding.dateLine} at '
+                    '${Wedding.wedding.venue}, ${Wedding.wedding.address}. '
+                    '${Uri.base.removeFragment()}',
                   ),
                 ),
               ),

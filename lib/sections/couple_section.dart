@@ -15,6 +15,10 @@ class CoupleSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Read through locals so the parents block can be left out when the
+    // invitation names no parents.
+    const Family? groomFamily = Wedding.groomFamily;
+    const Family? brideFamily = Wedding.brideFamily;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 40),
       child: Column(
@@ -61,31 +65,34 @@ class CoupleSection extends StatelessWidget {
           const SizedBox(height: 40),
           const SectionHeader(title: 'Wedding Invitation'),
           const SizedBox(height: 24),
-          const Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Reveal(
-                  style: RevealStyle.fromLeft,
-                  child: _FamilyBlock(
-                    family: Wedding.groomFamily,
-                    role: "Groom's parents",
+          if (groomFamily != null && brideFamily != null) ...[
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Reveal(
+                    style: RevealStyle.fromLeft,
+                    child: _FamilyBlock(
+                      family: groomFamily,
+                      role: "Groom's parents",
+                    ),
                   ),
                 ),
-              ),
-              _HeartDivider(),
-              Expanded(
-                child: Reveal(
-                  style: RevealStyle.fromRight,
-                  child: _FamilyBlock(
-                    family: Wedding.brideFamily,
-                    role: "Bride's parents",
+                const _HeartDivider(),
+                Expanded(
+                  child: Reveal(
+                    style: RevealStyle.fromRight,
+                    child: _FamilyBlock(
+                      family: brideFamily,
+                      role: "Bride's parents",
+                    ),
                   ),
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 40),
+              ],
+            ),
+            const SizedBox(height: 40),
+          ] else
+            const SizedBox(height: 6),
           Reveal(
             child: Text(
               Wedding.inviteLine,
@@ -184,6 +191,9 @@ class _PersonLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (text.isEmpty) {
+      return const SizedBox.shrink();
+    }
     return Reveal(
       child: Text(
         text.toUpperCase(),
